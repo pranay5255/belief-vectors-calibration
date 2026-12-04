@@ -1,0 +1,4 @@
+*.pdf
+belief_runs/
+.ipynb_checkpoints/
+__pycache__/
