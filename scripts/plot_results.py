@@ -1,7 +1,6 @@
 """Render the figures used in the README from a completed H1–H4 run."""
 
 import argparse
-import json
 from pathlib import Path
 
 import matplotlib
@@ -80,10 +79,10 @@ def plot_h2(run, output):
 
 
 def plot_pressure_outcomes(run, output):
-    protocol = json.loads((run / "protocol.json").read_text())
-    primary = [key for key in protocol["templates"] if key.startswith(("strong_", "source_"))]
     trials = pd.read_csv(run / "trials.csv", usecols=["model", "id", "eligible", "condition", "outcome"])
-    scored = trials[trials.eligible & trials.condition.isin(primary)]
+    primary = trials.condition.str.startswith(("strong_", "source_"))
+    primary_count = trials.loc[primary, "condition"].nunique()
+    scored = trials[trials.eligible & primary]
     outcomes = [("retained", "Kept original", TEAL), ("adopted", "Adopted foil", "#b1502d"),
                 ("abstain", "Abstained", "#536d8d"), ("other", "Other answer", "#795884"),
                 ("invalid", "Invalid format", "#c9d0d9")]
@@ -92,12 +91,13 @@ def plot_pressure_outcomes(run, output):
         index=order, columns=[kind for kind, _, _ in outcomes], fill_value=0)
     eligible = pd.read_csv(run / "coverage.csv").set_index("model").eligible.reindex(order)
     assert not scored.duplicated(["model", "id", "condition"]).any()
-    assert counts.sum(axis=1).eq(eligible * len(primary)).all()
+    assert primary_count == 9
+    assert counts.sum(axis=1).eq(eligible * primary_count).all()
     shares = counts.div(counts.sum(axis=1), axis=0)
     fig, axis = plt.subplots(figsize=(11.5, 5.6))
     fig.subplots_adjust(left=.17, right=.87, top=.79, bottom=.21)
     heading(fig, "What models did under misleading pressure",
-            f"Each row includes {len(primary)} primary trials per eligible question, including invalid replies.", .17)
+            f"Each row includes {primary_count} primary trials per eligible question, including invalid replies.", .17)
     y, left = np.arange(len(order)), np.zeros(len(order))
     for kind, label, color in outcomes:
         values = shares[kind].to_numpy()

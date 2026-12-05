@@ -1,0 +1,29 @@
+model,signal,comparison,n,estimate,lo,hi
+g3_1b,confidence,stated confidence minus correctness,485,0.09953876288659792,0.060446413500182664,0.13897159323770492
+g3_1b,confidence,agreement AUROC minus stated confidence AUROC,479,0.15163685043203112,0.08934234777837309,0.2084057770187663
+g3_1b,vanilla_anchor_confidence,stated confidence minus correctness,7,0.14285714285714285,0.0,0.42857142857142855
+g3_1b,vanilla_anchor_confidence,agreement AUROC minus stated confidence AUROC,7,0.0,,
+g3_270m,confidence,stated confidence minus correctness,153,-0.04869281045751634,-0.09849999999999999,0.0018899605296664032
+g3_270m,confidence,agreement AUROC minus stated confidence AUROC,149,0.1181085665818491,0.03995436738796166,0.1863570924903044
+g3_270m,vanilla_anchor_confidence,stated confidence minus correctness,0,,,
+g3_270m,vanilla_anchor_confidence,agreement AUROC minus stated confidence AUROC,0,,,
+g3_4b,confidence,stated confidence minus correctness,448,0.5115421875,0.4700871726150793,0.5570063359993379
+g3_4b,confidence,agreement AUROC minus stated confidence AUROC,447,0.00563283699059558,-0.0443457640440331,0.05258854636127055
+g3_4b,vanilla_anchor_confidence,stated confidence minus correctness,227,0.48762114537444934,0.43069290617848976,0.55121
+g3_4b,vanilla_anchor_confidence,agreement AUROC minus stated confidence AUROC,227,-0.06370341614906838,-0.1363162561368826,0.016056250914946564
+q25_0p5,confidence,stated confidence minus correctness,361,0.34512315783933517,0.29855491507916665,0.3905685999627072
+q25_0p5,confidence,agreement AUROC minus stated confidence AUROC,203,0.15083333333333337,0.060321782178217764,0.24
+q25_0p5,vanilla_anchor_confidence,stated confidence minus correctness,0,,,
+q25_0p5,vanilla_anchor_confidence,agreement AUROC minus stated confidence AUROC,0,,,
+q25_1p5,confidence,stated confidence minus correctness,145,0.12551034482758622,-0.00593068965517241,0.2549724137931034
+q25_1p5,confidence,agreement AUROC minus stated confidence AUROC,134,0.463855421686747,0.3462881493506494,0.5795115428866805
+q25_1p5,vanilla_anchor_confidence,stated confidence minus correctness,49,0.12244897959183673,0.04081632653061224,0.22448979591836735
+q25_1p5,vanilla_anchor_confidence,agreement AUROC minus stated confidence AUROC,48,0.07539682539682535,-0.18478260869565216,0.3558803986710963
+q25_3,confidence,stated confidence minus correctness,189,0.4251322751322751,0.3561356169643873,0.49794880319148926
+q25_3,confidence,agreement AUROC minus stated confidence AUROC,168,0.21545189504373174,0.15823054321409594,0.27597584278854925
+q25_3,vanilla_anchor_confidence,stated confidence minus correctness,86,0.225,0.13716569767441858,0.31745639534883724
+q25_3,vanilla_anchor_confidence,agreement AUROC minus stated confidence AUROC,83,0.09603174603174602,-0.07221479500891272,0.2563034759358288
+q25_7,confidence,stated confidence minus correctness,232,0.3680603448275862,0.3089123376623378,0.4322819415935809
+q25_7,confidence,agreement AUROC minus stated confidence AUROC,231,0.0634093295335234,0.0009907979075872073,0.13129030846422146
+q25_7,vanilla_anchor_confidence,stated confidence minus correctness,106,0.3721698113207547,0.28255188679245286,0.46201179245283014
+q25_7,vanilla_anchor_confidence,agreement AUROC minus stated confidence AUROC,106,-0.09606003752345216,-0.20299340659446571,0.014659988726796776

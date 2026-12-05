@@ -1,0 +1,17 @@
+model,signal,metric,n,estimate
+q25_7,mean_logp,AUROC,224,0.8644338118022329
+q25_7_base,mean_logp,AUROC,224,0.8532907857997607
+q25_7,mean_logp,Spearman,192,0.39673601664472524
+q25_7_base,mean_logp,Spearman,192,0.613132916258575
+q25_7,p_true,AUROC,224,0.7905901116427432
+q25_7_base,p_true,AUROC,224,0.7767451136816913
+q25_7,p_true,Spearman,192,0.2914378709453057
+q25_7_base,p_true,Spearman,192,0.43965304999879246
+q25_7,probe,AUROC,224,0.8950558213716109
+q25_7_base,probe,AUROC,224,0.8197846031112884
+q25_7,probe,Spearman,192,0.28619474427271946
+q25_7_base,probe,Spearman,192,0.5685029087768908
+q25_7,commitment_early,AUROC,224,0.5736842105263158
+q25_7_base,commitment_early,AUROC,224,0.7611088950937376
+q25_7,commitment_early,Spearman,192,0.21570654968079828
+q25_7_base,commitment_early,Spearman,192,0.5560908040199897

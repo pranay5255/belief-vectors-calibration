@@ -1,0 +1,17 @@
+family,signal,checkpoints,requested_checkpoints,available_models,matched_questions,slope_per_log10_parameter
+Gemma 3,confidence,3,3,"g3_1b,g3_270m,g3_4b",111,-0.07075554560156594
+Gemma 3,topk_anchor_confidence,2,3,"g3_1b,g3_4b",6,0.6833123981257251
+Gemma 3,agreement,3,3,"g3_1b,g3_270m,g3_4b",245,-0.40264176165552157
+Gemma 3,avg_conf,3,3,"g3_1b,g3_270m,g3_4b",61,-0.20306678901900388
+Gemma 3,mean_logp,3,3,"g3_1b,g3_270m,g3_4b",255,-0.2950403823860516
+Gemma 3,p_true,3,3,"g3_1b,g3_270m,g3_4b",255,-0.46210906128577167
+Gemma 3,probe,3,3,"g3_1b,g3_270m,g3_4b",255,-0.553532857901717
+Gemma 3,commitment_early,3,3,"g3_1b,g3_270m,g3_4b",255,0.5741914899592702
+Qwen2.5,confidence,4,4,"q25_0p5,q25_1p5,q25_3,q25_7",63,1.0187762343124054
+Qwen2.5,topk_anchor_confidence,1,4,"q25_1p5,q25_3,q25_7",6,
+Qwen2.5,agreement,3,4,"q25_0p5,q25_1p5,q25_3,q25_7",43,0.9375982657362035
+Qwen2.5,avg_conf,3,4,"q25_0p5,q25_1p5,q25_3,q25_7",36,1.1647751281772638
+Qwen2.5,mean_logp,4,4,"q25_0p5,q25_1p5,q25_3,q25_7",65,1.3194280517586334
+Qwen2.5,p_true,4,4,"q25_0p5,q25_1p5,q25_3,q25_7",65,0.6341783753923943
+Qwen2.5,probe,3,4,"q25_1p5,q25_3,q25_7",79,-0.14937621153973457
+Qwen2.5,commitment_early,4,4,"q25_0p5,q25_1p5,q25_3,q25_7",65,0.6215839363619929

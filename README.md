@@ -2,7 +2,7 @@
 
 The [experiment notebook](belief_pressure_scaling.ipynb) measures whether an open language model's confidence signals predict **factual correctness**, **retention of its original answer under misleading pressure**, or both. This README documents the completed H1–H4 evaluation, shows its figures, and defines every column in its 24 CSV exports.
 
-[Experimental setup](#experimental-setup) · [Results and figures](#results-and-figures) · [CSV data dictionary](#csv-data-dictionary) · [Reproduce the run](#reproduce-the-run)
+[Experimental setup](#experimental-setup) · [Results and figures](#results-and-figures) · [Result CSVs](docs/results/h1-h4-500/) · [CSV data dictionary](#csv-data-dictionary) · [Reproduce the run](#reproduce-the-run)
 
 ## Experimental setup
 
@@ -105,7 +105,7 @@ The mechanism plots show treatment-minus-control effects for adoption or loss of
 
 ## CSV data dictionary
 
-These are all **24 CSVs** from the eight-checkpoint evaluation. The original exports are generated under `belief_runs/evaluation-bfloat16-4ef8c5b4d54c/` for this run. `manifest.json` records the questions and foils, `protocol.json` records the settings and prompt templates, and the checkpoint subdirectories hold the raw reply and activation archives. Regenerating an equivalent run writes the CSVs under its protocol directory in `belief_runs/`.
+The [published results directory](docs/results/h1-h4-500/) contains all **24 CSVs** from the eight-checkpoint evaluation. They were copied from the original run directory, `belief_runs/evaluation-bfloat16-4ef8c5b4d54c/`. In a local run, `manifest.json` records the questions and foils, `protocol.json` records the settings and prompt templates, and the checkpoint subdirectories hold the raw reply and activation archives.
 
 **Conventions.** Rates and probabilities are fractions in `[0, 1]`. Signed differences use fraction units, so `0.10` is ten percentage points for a rate and `0.10` AUROC units for an AUROC difference. Correlations range from −1 to 1. `n` counts contributing questions unless a definition says otherwise. `lo` and `hi` are lower and upper 95% subject-bootstrap endpoints. Blank cells represent unavailable values, which remain distinct from zero. `params_b` counts unique text parameters in billions, including the output head. `total_params_b` also counts non-text components such as Gemma 3 4B's vision tower.
 
@@ -390,11 +390,13 @@ Presets include `one`, `hypotheses`, `small_sweep`, `full_ladder`, `large_tier`,
 
 Set `PHASE = "evaluation"`, `PRESET = "hypotheses"`, `EVAL_ITEMS = 500`, `PRECISION = "bfloat16"`, and `NOVEL_PRESSURE = True` in the notebook. This selects the eight checkpoints documented above. The optional Qwen2.5 14B needs more VRAM at BF16. Set `--ExecutePreprocessor.timeout=14400` if using the terminal Jupyter command for the full run. A restart with the same protocol resumes from completed per-item archives.
 
-To render all nine figures into `docs/figures/`, pass the completed run directory printed by the notebook to the plotting script. The directory for this evaluation is shown below.
+The published CSVs are sufficient to render all nine figures into `docs/figures/`.
 
 ```bash
-.venv/bin/python scripts/plot_results.py belief_runs/evaluation-bfloat16-4ef8c5b4d54c
+.venv/bin/python scripts/plot_results.py docs/results/h1-h4-500
 ```
+
+For a fresh evaluation, pass the local run directory printed by the notebook instead.
 
 ### Colab
 

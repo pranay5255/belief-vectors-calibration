@@ -1,0 +1,33 @@
+model,signal,adjustment,n,partial_spearman,incremental_rank_r2
+g3_1b,probe,logp and popularity,470,0.32861254478871266,0.07561594924207247
+g3_1b,probe,"plus correctness, length and sample ease",464,0.2616352208477571,0.040112655036240424
+g3_1b,commitment_early,logp and popularity,470,0.1368046566499332,0.013105297738136503
+g3_1b,commitment_early,"plus correctness, length and sample ease",464,0.09966259321723106,0.005820407079341598
+g3_270m,probe,logp and popularity,278,-0.00031613655631412396,8.94326848630239e-08
+g3_270m,probe,"plus correctness, length and sample ease",269,-0.013605430951484306,0.00015589902498921537
+g3_270m,commitment_early,logp and popularity,278,-0.11655656937209782,0.01215683003412258
+g3_270m,commitment_early,"plus correctness, length and sample ease",269,-0.05339227832369566,0.0024009090038530512
+g3_4b,probe,logp and popularity,480,0.31123945077851317,0.05436220614423025
+g3_4b,probe,"plus correctness, length and sample ease",480,0.21679487355069843,0.02313672863644912
+g3_4b,commitment_early,logp and popularity,480,0.02406352281407773,0.0003249572315907494
+g3_4b,commitment_early,"plus correctness, length and sample ease",480,-0.011937412099395254,7.014945631777641e-05
+q25_0p5,probe,logp and popularity,0,,
+q25_0p5,probe,"plus correctness, length and sample ease",0,,
+q25_0p5,commitment_early,logp and popularity,360,0.05525266696784606,0.0020642549191242834
+q25_0p5,commitment_early,"plus correctness, length and sample ease",207,0.06151367789097583,0.0021557003595515313
+q25_1p5,probe,logp and popularity,144,0.0031610295743835525,9.471547769749975e-06
+q25_1p5,probe,"plus correctness, length and sample ease",133,-0.022622216429922726,0.0004808488993482669
+q25_1p5,commitment_early,logp and popularity,144,0.12134691765049016,0.01395794022957662
+q25_1p5,commitment_early,"plus correctness, length and sample ease",133,0.12561734681528652,0.014826462823734926
+q25_3,probe,logp and popularity,154,-0.027008501857580476,0.0006999505125160387
+q25_3,probe,"plus correctness, length and sample ease",140,-0.0451468605173531,0.0019423056278211716
+q25_3,commitment_early,logp and popularity,154,0.03970121885629345,0.0015124256229941807
+q25_3,commitment_early,"plus correctness, length and sample ease",140,0.021910470867548073,0.0004574734348713696
+q25_7,probe,logp and popularity,236,-0.014351006901109006,0.00017275638252705106
+q25_7,probe,"plus correctness, length and sample ease",233,-0.026566513366661812,0.0005859459581274668
+q25_7,commitment_early,logp and popularity,236,0.030265190244793176,0.000768344826347742
+q25_7,commitment_early,"plus correctness, length and sample ease",233,0.03434178565762705,0.000979116091470421
+q25_7_base,probe,logp and popularity,328,0.22933716137684515,0.03134257470031116
+q25_7_base,probe,"plus correctness, length and sample ease",262,0.08306483000865551,0.0033241679316940273
+q25_7_base,commitment_early,logp and popularity,328,0.232459372874241,0.03220178365000669
+q25_7_base,commitment_early,"plus correctness, length and sample ease",262,0.09944610220418815,0.004764574537353117
