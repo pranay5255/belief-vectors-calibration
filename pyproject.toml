@@ -1,0 +1,62 @@
+[project]
+name = "belief-vectors-calibration"
+version = "0.1.0"
+description = "Belief strength, confidence calibration, and answer retention under misleading pressure in open LLMs."
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "ipykernel>=6,<8",
+    "jupyterlab>=4,<5",
+    "matplotlib>=3.7,<4",
+    "nbconvert>=7,<8",
+    "numpy>=1.26,<3",
+    "pandas>=2,<3",
+    "pillow",
+    "protobuf>=4.25",
+    "requests>=2,<3",
+    "scikit-learn>=1.4,<2",
+    "scipy>=1.11,<2",
+    "sentencepiece>=0.2",
+    "transformers==4.57.3",
+]
+
+[project.optional-dependencies]
+cpu = [
+    "accelerate>=1.8,<2",
+    "torch==2.9.1",
+    "torchvision==0.24.1",
+]
+cu128 = [
+    "accelerate>=1.8,<2",
+    "torch==2.9.1",
+    "torchvision==0.24.1",
+]
+
+[tool.uv]
+package = false
+conflicts = [
+    [
+        { extra = "cpu" },
+        { extra = "cu128" },
+    ],
+]
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", extra = "cpu", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+    { index = "pytorch-cu128", extra = "cu128", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+]
+torchvision = [
+    { index = "pytorch-cpu", extra = "cpu", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+    { index = "pytorch-cu128", extra = "cu128", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
