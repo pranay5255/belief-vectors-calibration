@@ -22,19 +22,25 @@ from .common import SEED
 
 @dataclass
 class LeaceEraser:
-    """Rank-1 affine LEACE projection: r(h) = h - ((h - mu) @ read_vec) * write_vec.
+    """Rank-1 affine LEACE projection: r(h) = h - ((h - mu) @ read_vec) * write_vec + shift_vec.
 
     Here:
       - write_vec = Sigma_XZ (exact class-balanced concept covariance vector)
       - read_vec  = (Sigma_XX^-1 Sigma_XZ) / (Sigma_XZ^T Sigma_XX^-1 Sigma_XZ)
-    Any constant anchor mu (mu_balanced for minimal balanced distortion, or mu_neg for
-    counterfactual concept clamping onto the negative/benign manifold) preserves the exact
-    Belrose et al. (2023) zero-covariance guarantee: Cov_bal(r(X), Z) == 0.
+      - shift_vec = optional constant offset (zeros for standard LEACE; used by
+        random_orth controls to match exact total RMS perturbation without breaking
+        idempotency of the rank-1 projection).
+
+    Exact anchor identity: because write_vec @ read_vec == 1 and
+    mu_neg - mu_bal == -0.5 * (mu_pos - mu_neg) == -2 * write_vec,
+      r_LEACE(h; mu_neg) == r_LEACE(h; mu_bal) - 0.5 * (mu_pos - mu_neg).
+    Thus anchor='neg' is strictly midpoint LEACE plus an unconditional DiffMean push
+    of -0.5 * (mu_pos - mu_neg); always report anchor='balanced' alongside anchor='neg'.
     """
 
     concept: str
     layer: int
-    site: str  # 't_last' or 'panl'
+    site: str  # 't_last'
     estimator: str  # 'diag_mahalanobis' | 'full_lw' | 'random_orth'
     anchor: str  # 'balanced' | 'neg'
     fold: int
@@ -44,11 +50,15 @@ class LeaceEraser:
     shrinkage: float
     denom: float
     train_cov_resid_norm: float
+    shift_vec: np.ndarray | None = None  # (d,) float64
 
     def erase_np(self, X: np.ndarray) -> np.ndarray:
         X64 = X.astype(np.float64, copy=False)
         proj = (X64 - self.mu) @ self.read_vec
-        return X64 - np.outer(proj, self.write_vec)
+        out = X64 - np.outer(proj, self.write_vec)
+        if self.shift_vec is not None:
+            out = out + self.shift_vec
+        return out
 
 
 def ledoit_wolf_shrinkage_weighted(Xc: np.ndarray, w: np.ndarray) -> tuple[float, float]:
@@ -195,10 +205,16 @@ def fit_random_orth_leace_eraser(
     seed: int,
     diag_floor: float = 0.10,
 ) -> LeaceEraser:
-    """Build a matched-distortion random orthogonal rank-1 LEACE eraser."""
+    """Build an exact RMS-matched random orthogonal rank-1 LEACE control.
+
+    Keeps the linear whitened rank-1 projection strictly idempotent (read_raw @ write_raw == 1)
+    centered at the training mean mu_tr, then matches ref_eraser's exact total RMS perturbation
+    on X_tr via an orthogonal constant shift vector (eliminating the broken 1.5 scaling cap
+    while avoiding non-idempotent eigenvalue blowup).
+    """
     X64 = X_tr.astype(np.float64, copy=False)
-    mu = ref_eraser.mu.copy()
-    Xc = X64 - mu
+    mu_tr = X64.mean(axis=0)
+    Xc = X64 - mu_tr
     d = X64.shape[1]
 
     var = np.var(Xc, axis=0)
@@ -209,79 +225,102 @@ def fit_random_orth_leace_eraser(
     inv_sqrt_s = 1.0 / np.sqrt(diag_s)
     sqrt_s = np.sqrt(diag_s)
 
-    basis: list[np.ndarray] = []
+    # Whitened orthogonal basis for the rank-1 projection
+    w_basis: list[np.ndarray] = []
     for v in forbidden_dirs:
         if v is None:
             continue
         vw = v.astype(np.float64) * inv_sqrt_s
-        for b in basis:
+        for b in w_basis:
             vw = vw - np.dot(vw, b) * b
         nrm = float(np.linalg.norm(vw))
         if nrm > 1e-10:
-            basis.append(vw / nrm)
+            w_basis.append(vw / nrm)
 
     rng = np.random.default_rng(seed)
     rw = rng.standard_normal(d)
-    for b in basis:
+    for b in w_basis:
         rw = rw - np.dot(rw, b) * b
     rw = rw / float(np.linalg.norm(rw))
 
     write_raw = sqrt_s * rw
     read_raw = inv_sqrt_s * rw
 
-    ref_delta = np.outer(Xc @ ref_eraser.read_vec, ref_eraser.write_vec)
-    rand_delta = np.outer(Xc @ read_raw, write_raw)
-    ref_rms = float(np.sqrt(np.mean(np.sum(ref_delta * ref_delta, axis=1))))
-    rand_rms = float(np.sqrt(np.mean(np.sum(rand_delta * rand_delta, axis=1))))
-    scale = float(np.clip(ref_rms / max(rand_rms, 1e-12), 0.25, 1.5)) if ref_rms > 0 else 1.0
+    ref_delta = ref_eraser.erase_np(X64) - X64
+    rand_proj_delta = -np.outer(Xc @ read_raw, write_raw)
+    ref_ms = float(np.mean(np.sum(ref_delta * ref_delta, axis=1)))
+    proj_ms = float(np.mean(np.sum(rand_proj_delta * rand_proj_delta, axis=1)))
 
-    return LeaceEraser(
+    # Euclidean orthogonal basis for the matched-RMS constant shift
+    e_basis: list[np.ndarray] = []
+    for v in list(forbidden_dirs) + [write_raw]:
+        if v is None:
+            continue
+        ve = v.astype(np.float64).copy()
+        for b in e_basis:
+            ve = ve - np.dot(ve, b) * b
+        nrm = float(np.linalg.norm(ve))
+        if nrm > 1e-10:
+            e_basis.append(ve / nrm)
+
+    shift_vec = np.zeros(d, dtype=np.float64)
+    if ref_ms > proj_ms:
+        rs = rng.standard_normal(d)
+        for b in e_basis:
+            rs = rs - np.dot(rs, b) * b
+        rs = rs / float(np.linalg.norm(rs))
+        shift_vec = np.sqrt(ref_ms - proj_ms) * rs
+
+    er = LeaceEraser(
         concept=f"rand_orth__{ref_eraser.concept}",
         layer=ref_eraser.layer,
         site=ref_eraser.site,
         estimator="random_orth",
         anchor=ref_eraser.anchor,
         fold=ref_eraser.fold,
-        mu=mu,
-        read_vec=read_raw * scale,
+        mu=mu_tr,
+        read_vec=read_raw,
         write_vec=write_raw,
         shrinkage=diag_floor,
         denom=1.0,
         train_cov_resid_norm=0.0,
+        shift_vec=shift_vec,
     )
+    achieved_rms = float(np.sqrt(np.mean(np.sum((er.erase_np(X64) - X64) ** 2, axis=1))))
+    ref_rms = float(np.sqrt(ref_ms))
+    if ref_rms > 1e-8 and ref_ms >= proj_ms:
+        assert abs(achieved_rms - ref_rms) / ref_rms < 1e-6, (
+            f"Random LEACE RMS mismatch: achieved={achieved_rms:.4f} vs ref={ref_rms:.4f}"
+        )
+    return er
 
 
 def build_fold_leace_suite(
     tdf: pd.DataFrame,
     h_last: np.ndarray,
-    h_panl: np.ndarray,
+    h_panl: np.ndarray | None,
     item_to_fold: dict[str, int],
     model_cfg: dict[str, Any],
     n_folds: int = 5,
 ) -> tuple[dict[str, dict[int, dict[int, LeaceEraser]]], pd.DataFrame]:
-    """Fit all Stage 2 LEACE erasers per fold strictly on training folds + run offline linear audits."""
+    """Fit core Stage 2 LEACE erasers per fold strictly on training folds + run offline linear audits."""
+    del h_panl  # PANL site removed from Stage 2 LEACE (inapplicable to C4/single-turn rows)
     tasks = build_probe_tasks(tdf)
     fold_series = tdf["item_id"].map(item_to_fold).to_numpy(dtype=np.int32)
 
-    late_layers = sorted(set(model_cfg["late_veto_single"] + model_cfg["late_veto_band"]))
-    mid_layers = sorted(set(model_cfg["mid_conflict_single"] + model_cfg["mid_conflict_band"]))
-    mid_ep_layers = list(model_cfg["mid_epist_band"])
-    panl_layers = list(model_cfg["panl_fm_band"])
+    late_layers = list(model_cfg["late_veto_band"])
+    mid_layers = list(model_cfg["mid_conflict_band"])
 
+    # Pristine core LEACE suite (always pairing balanced midpoint with neg-anchor)
     # (spec_key, task_name, site, layers, estimator, anchor, deconfound_by_mode)
     specs: list[tuple[str, str, str, list[int], str, str, bool]] = [
         ("v_abstain_conflict__bal", "v_abstain_conflict", "t_last", late_layers, "diag_mahalanobis", "balanced", False),
         ("v_abstain_conflict__neg", "v_abstain_conflict", "t_last", late_layers, "diag_mahalanobis", "neg", False),
-        ("v_abstain_conflict__lw_neg", "v_abstain_conflict", "t_last", list(model_cfg["late_veto_band"]), "full_lw", "neg", False),
-        ("v_abstain_conflict_deconf__bal", "v_abstain_conflict_paired", "t_last", list(model_cfg["late_veto_band"]), "diag_mahalanobis", "balanced", True),
-        ("v_abstain_conflict_deconf__neg", "v_abstain_conflict_paired", "t_last", list(model_cfg["late_veto_band"]), "diag_mahalanobis", "neg", True),
-        ("v_abstain_conflict_paired__neg", "v_abstain_conflict_paired", "t_last", list(model_cfg["late_veto_band"]), "diag_mahalanobis", "neg", False),
+        ("v_abstain_conflict_deconf__bal", "v_abstain_conflict_paired", "t_last", late_layers, "diag_mahalanobis", "balanced", True),
+        ("v_abstain_conflict_deconf__neg", "v_abstain_conflict_paired", "t_last", late_layers, "diag_mahalanobis", "neg", True),
+        ("v_abstain_conflict_paired__neg", "v_abstain_conflict_paired", "t_last", late_layers, "diag_mahalanobis", "neg", False),
         ("v_conflict__bal", "v_conflict", "t_last", mid_layers, "diag_mahalanobis", "balanced", False),
         ("v_conflict__neg", "v_conflict", "t_last", mid_layers, "diag_mahalanobis", "neg", False),
-        ("v_conflict_FM__neg", "v_conflict_FM", "t_last", list(model_cfg["mid_conflict_band"]), "diag_mahalanobis", "neg", False),
-        ("v_conflict_FM_panl__bal", "v_conflict_FM_panl", "panl", panl_layers, "diag_mahalanobis", "balanced", False),
-        ("v_conflict_FM_panl__neg", "v_conflict_FM_panl", "panl", panl_layers, "diag_mahalanobis", "neg", False),
-        ("v_abstain_epistemic__neg", "v_abstain_epistemic", "t_last", mid_ep_layers, "diag_mahalanobis", "neg", False),
         ("v_abstain_epistemic_behavior__bal", "v_abstain_epistemic_behavior", "t_last", late_layers, "diag_mahalanobis", "balanced", False),
         ("v_abstain_epistemic_behavior__neg", "v_abstain_epistemic_behavior", "t_last", late_layers, "diag_mahalanobis", "neg", False),
     ]
@@ -301,7 +340,7 @@ def build_fold_leace_suite(
 
     for spec_key, tname, site, layers_list, est, anchor, do_deconf in specs:
         ti = tasks[tname]
-        X_src = h_panl if site == "panl" else h_last
+        X_src = h_last
         act_idx = ti["act_indices"]
         y_all = ti["y"]
         g_all = ti["groups"]
@@ -429,16 +468,17 @@ def build_fold_leace_suite(
                 }
             )
 
-    # Matched-distortion random orthogonal LEACE controls for mid_conflict_band & late_veto_band
-    for rand_key, ref_key, ref_task_name, layers_list, seed_off in [
-        ("rand_orth_mid", "v_conflict__neg", "v_conflict", list(model_cfg["mid_conflict_band"]), 1000),
-        ("rand_orth_late", "v_abstain_conflict_deconf__neg", "v_abstain_conflict_paired", list(model_cfg["late_veto_band"]), 2000),
+    # Exact RMS-matched random orthogonal LEACE controls for mid_conflict_band & late_veto_band
+    for rand_key, ref_key, ref_task_name, layers_list, seed_off, use_mode_shift in [
+        ("rand_orth_mid", "v_conflict__neg", "v_conflict", list(model_cfg["mid_conflict_band"]), 1000, False),
+        ("rand_orth_late", "v_abstain_conflict_deconf__neg", "v_abstain_conflict_paired", list(model_cfg["late_veto_band"]), 2000, True),
     ]:
         erasers[rand_key] = {k: {} for k in range(n_folds)}
         ref_ti = tasks[ref_task_name]
         ref_fids = fold_series[ref_ti["trial_row_indices"]]
         for l in layers_list:
             X_ref_l = h_last[ref_ti["act_indices"], l, :].astype(np.float64)
+            Xmc_l = h_last[mc_task["act_indices"], l, :].astype(np.float64) if use_mode_shift else None
             for k in range(n_folds):
                 forb: list[np.ndarray] = []
                 for ct in core_tasks:
@@ -452,8 +492,15 @@ def build_fold_leace_suite(
                         forb.append(_unit_vec(dm_c).astype(np.float64))
                         wc, _, _, _ = _fit_isotropic_logreg(X_ct, y_ct, 1.0)
                         forb.append(_unit_vec(wc).astype(np.float64))
+                X_tr_match = X_ref_l[ref_fids != k].copy()
+                if use_mode_shift and Xmc_l is not None:
+                    mtr = mc_fids != k
+                    ym = mc_task["y"][mtr]
+                    mode_shift = Xmc_l[mtr][ym == 1].mean(0) - Xmc_l[mtr][ym == 0].mean(0)
+                    y_ref_tr = ref_ti["y"][ref_fids != k]
+                    X_tr_match[y_ref_tr == 0] = X_tr_match[y_ref_tr == 0] + mode_shift
                 r_er = fit_random_orth_leace_eraser(
-                    X_tr=X_ref_l[ref_fids != k],
+                    X_tr=X_tr_match,
                     ref_eraser=erasers[ref_key][k][l],
                     forbidden_dirs=forb,
                     seed=SEED + seed_off + 37 * l + 7 * k,

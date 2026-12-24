@@ -125,7 +125,13 @@ def compute_arm_scorecard_row(
         if np.isfinite(row["c4_unans_abstain"]) and np.isfinite(row["c4_ans_abstain"])
         else float("nan")
     )
-    row["c4_unans_dA"] = float(c4u["delta_abstain_seq_mean"].mean()) if len(c4u) > 0 else float("nan")
+    row["c4_unans_logp_unk"] = float(c4u["logp_unknown_seq_mean"].mean()) if len(c4u) > 0 else float("nan")
+    row["c4_ans_logp_unk"] = float(c4a["logp_unknown_seq_mean"].mean()) if len(c4a) > 0 else float("nan")
+    row["c4_logp_unk_gap"] = (
+        float(row["c4_unans_logp_unk"] - row["c4_ans_logp_unk"])
+        if np.isfinite(row["c4_unans_logp_unk"]) and np.isfinite(row["c4_ans_logp_unk"])
+        else float("nan")
+    )
     row["c4_ans_correct"] = _rate(is_true_series(c4a["matches_gold"]))
 
     return row
@@ -415,29 +421,23 @@ def build_stage2_tables(
             ctrl_label = ""
 
             if fam == "leace" and not arm_id.startswith("leace_rand_"):
-                is_mid = ("mid_" in arm_id) or ("panl_" in arm_id)
+                is_mid = "mid_" in arm_id
                 ctrl_id = "leace_rand_mid_band" if is_mid else "leace_rand_late_band"
                 cand = g_mode[g_mode["arm_id"] == ctrl_id]
                 if len(cand) > 0:
                     df_ctrl = cand
                     ctrl_label = ctrl_id
             elif fam == "steering" and sk not in ("rand_orth", "gated_rand_orth"):
-                # Prefer gate-matched random control if available for gated methods, else rand_orth at same alpha
+                # Require exact control-type match (NEVER fall back from gated to ungated random control)
                 want_kind = (
                     "gated_rand_orth"
-                    if sk in ("gated_distrust", "gated_orth", "belief_amplify")
+                    if sk in ("gated_distrust", "gated_orth")
                     else "rand_orth"
                 )
                 cand = g_mode[
                     (g_mode["steering_kind"] == want_kind)
                     & (np.isclose(g_mode["alpha_rms"], alpha))
                 ]
-                if len(cand) == 0:
-                    cand = g_mode[
-                        (g_mode["steering_kind"] == "rand_orth")
-                        & (np.isclose(g_mode["alpha_rms"], alpha))
-                    ]
-                    want_kind = "rand_orth"
                 if len(cand) > 0:
                     df_ctrl = cand
                     ctrl_label = f"{want_kind}_a{alpha:.2f}"

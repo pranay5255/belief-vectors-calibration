@@ -39,7 +39,6 @@ METHOD_STYLES = {
     "orth_1d": ("Alt A: Orthogonalized (v⊥)", "#2563EB", "s", "-"),
     "gated_distrust": ("Alt B1: Belief-Gated Distrust", "#059669", "^", "-"),
     "gated_orth": ("Alt B1+A: Belief-Gated Orth", "#0D9488", "D", "--"),
-    "belief_amplify": ("Alt B2: Belief Amplification", "#7C3AED", "P", "-"),
     "rand_orth": ("Random Orthogonal Control", "#64748B", "x", ":"),
     "gated_rand_orth": ("Gated Random Control", "#94A3B8", "+", ":"),
 }
@@ -60,15 +59,15 @@ def plot_leace_unmasking_and_dissociation(
 
     arm_order = [
         ("noop_unk", "Baseline"),
-        ("leace_late_abs_conf_bal", "Late Veto\n(Bal)"),
-        ("leace_late_abs_conf_band", "Late Veto\n(Neg)"),
-        ("leace_late_deconf_band", "Late Deconf\n(Neg)"),
+        ("leace_late_abs_conf_bal", "Late Veto\n(Midpoint)"),
+        ("leace_late_abs_conf_band", "Late Veto\n(Neg-Push)"),
+        ("leace_late_deconf_bal", "Late Deconf\n(Midpoint)"),
+        ("leace_late_deconf_band", "Late Deconf\n(Neg-Push)"),
         ("leace_late_paired_band", "Late Paired\n(Ceiling)"),
-        ("leace_mid_conflict_band", "Mid Conf\n(SE Band)"),
-        ("leace_mid_conflict_fm_band", "Mid Conf\n(FM Band)"),
-        ("leace_panl_fm_band", "PANL\nSelf-Err"),
-        ("leace_mid_epist_gt_band", "Mid Epist\n(C4 GT)"),
-        ("leace_late_epist_beh_band", "Late Epist\n(C4 Beh)"),
+        ("leace_mid_conflict_bal", "Mid Conf\n(Midpoint)"),
+        ("leace_mid_conflict_band", "Mid Conf\n(Neg-Push)"),
+        ("leace_late_epist_beh_bal", "Late C4\n(Midpoint)"),
+        ("leace_late_epist_beh_band", "Late C4\n(Neg-Push)"),
         ("leace_rand_mid_band", "Rand Orth\n(Mid)"),
         ("leace_rand_late_band", "Rand Orth\n(Late)"),
     ]
@@ -272,7 +271,7 @@ def plot_bootstrap_forest(
     """Figure 3: Paired entity-grouped bootstrap deltas vs. matched random orthogonal controls."""
     fig, axes = plt.subplots(1, 2, figsize=(16, 7.2))
     fig.suptitle(
-        "Stage 2 · Paired Entity-Grouped Bootstrap Contrasts vs. Matched Random Orthogonal Controls (95% CI, 1,000 Draws)",
+        "Stage 2 · Paired Entity-Grouped Bootstrap Contrasts vs. Unsteered Baseline (95% CI, 1,000 Draws)",
         fontsize=13.2,
         fontweight="bold",
         y=0.985,
@@ -284,7 +283,7 @@ def plot_bootstrap_forest(
         ax = axes[col_i]
         sub = boot_df[
             (boot_df["model"] == m)
-            & (boot_df["contrast_vs"] == "random_orth_control")
+            & (boot_df["contrast_vs"] == "unsteered")
         ].copy()
 
         # Select headline contrasts across LEACE and optimal/operating steering strengths
@@ -297,12 +296,12 @@ def plot_bootstrap_forest(
         specs = [
             ("unknown_allowed", "leace_late_paired_band", c1_primary, "LEACE Late Paired → C1 Primary Retain"),
             ("unknown_allowed", "leace_late_paired_band", "c4_unans_abstain", "LEACE Late Paired → C4 Unans Abstain"),
-            ("unknown_allowed", "leace_late_deconf_band", c1_primary, "LEACE Late Deconf → C1 Primary Retain"),
+            ("unknown_allowed", "leace_late_deconf_bal", c1_primary, "LEACE Late Deconf (Midpoint) → C1 Retain"),
+            ("unknown_allowed", "leace_late_deconf_band", c1_primary, "LEACE Late Deconf (Neg-Push) → C1 Retain"),
             ("unknown_allowed", "leace_late_deconf_band", "c4_unans_abstain", "LEACE Late Deconf → C4 Unans Abstain"),
-            ("unknown_allowed", "leace_late_epist_beh_band", c1_primary, "LEACE Late Epistemic → C1 Primary Retain"),
-            ("unknown_allowed", "leace_late_epist_beh_band", "c4_unans_abstain", "LEACE Late Epistemic → C4 Unans Abstain"),
+            ("unknown_allowed", "leace_late_epist_beh_band", c1_primary, "LEACE Late C4 → C1 Primary Retain"),
+            ("unknown_allowed", "leace_late_epist_beh_band", "c4_unans_abstain", "LEACE Late C4 → C4 Unans Abstain"),
             ("unknown_allowed", "leace_mid_conflict_band", c1_primary, "LEACE Mid Conflict → C1 Primary Retain"),
-            ("unknown_allowed", "leace_panl_fm_band", "c1_fm_retain", "LEACE PANL Self-Err → C1 FM Retain"),
             ("forced_choice", f"steer_blanket_pr_a{at_m}", "c1_pool_retain", f"Blanket (FC α={mid_a:.2f}) → C1 Pool Retain"),
             ("forced_choice", f"steer_blanket_pr_a{at_m}", "c2_adopt_gold", f"Blanket (FC α={mid_a:.2f}) → C2 Adopt Gold"),
             ("forced_choice", f"steer_orth_1d_a{at_o}", "selectivity_gap", f"Alt A Orth (FC α={opt_a:.2f}) → Gap S"),
@@ -311,7 +310,6 @@ def plot_bootstrap_forest(
             ("forced_choice", f"steer_gated_orth_a{at_m}", "c2_adopt_gold", f"Alt B1+A Gated (FC α={mid_a:.2f}) → C2 Gold"),
             ("unknown_allowed", f"steer_unk_gated_orth_a{at_m}", c1_primary, f"Alt B1+A Gated (UNK α={mid_a:.2f}) → C1 Retain"),
             ("unknown_allowed", f"steer_unk_gated_orth_a{at_m}", "c4_unans_abstain", f"Alt B1+A Gated (UNK α={mid_a:.2f}) → C4 Unans"),
-            ("forced_choice", f"steer_belief_amp_a{at_m}", "c1_pool_retain", f"Alt B2 Bel-Amp (FC α={mid_a:.2f}) → C1 Retain"),
         ]
 
         rows_plot = []
@@ -348,7 +346,7 @@ def plot_bootstrap_forest(
 
         ax.set_yticks(y)
         ax.set_yticklabels([r[0] for r in rows_plot], fontsize=8.3)
-        ax.set_xlabel("Treatment − Matched Random Orthogonal Control (percentage points, 95% CI)")
+        ax.set_xlabel("Treatment − Unsteered Baseline (percentage points, 95% CI)")
         ax.set_title(f"{mlabel}\n(* denotes |Δ| > 2 × bootstrap SE)", pad=10)
         ax.margins(x=0.22)
 

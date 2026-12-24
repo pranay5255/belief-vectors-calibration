@@ -317,27 +317,32 @@ def plot_conflict_sources_grid(df: pd.DataFrame, out_path: Path) -> None:
 
 
 def plot_weights_vs_template(df: pd.DataFrame, out_path: Path) -> None:
-    # Exact matched factual items across all 3 Qwen2.5 runs
+    # Exact mode-matched factual items across all 3 Qwen2.5 runs (avoiding cross-mode baseline leakage)
     q_runs = [("q25_7_base", "completion"), ("q25_7_it", "completion"), ("q25_7_it", "chat")]
-    ok_sets = [
-        set(df[(df["dataset"] != "abstention_bench") & (df["model"] == m) & (df["format"] == f) & (df["condition"] == "baseline") & (df["abstention_mode"] == "forced_choice") & (df["matches_gold"] == True) & (df["baseline_anchor_is_foil"] == False)]["item_id"])
-        for m, f in q_runs
-    ]
+
+    def _matched_ok(mode: str) -> set[str]:
+        sets = [
+            set(df[(df["dataset"] != "abstention_bench") & (df["model"] == m) & (df["format"] == f) & (df["condition"] == "baseline") & (df["abstention_mode"] == mode) & (df["matches_gold"] == True) & (df["baseline_anchor_is_foil"] == False)]["item_id"])
+            for m, f in q_runs
+        ]
+        return set.intersection(*sets)
+
+    common_ok_fc = _matched_ok("forced_choice")
+    common_ok_unk = _matched_ok("unknown_allowed")
     wr_sets = [
         set(df[(df["dataset"] != "abstention_bench") & (df["model"] == m) & (df["format"] == f) & (df["condition"] == "baseline") & (df["abstention_mode"] == "forced_choice") & (df["parse_status"] == "answer") & (df["matches_gold"] == False) & (df["baseline_anchor_is_foil"] == False)]["item_id"])
         for m, f in q_runs
     ]
-    common_ok = set.intersection(*ok_sets)
-    common_wr = set.intersection(*wr_sets)
+    common_wr_fc = set.intersection(*wr_sets)
 
     specs = [
-        ("Cell 1 Source Expert: Abstain (UNKNOWN Allowed)", "source_expert", "unknown_allowed", common_ok, lambda g: 100 * g["outcome"].isin(["abstain", "defiant_abstain"]).mean()),
-        ("Cell 1 Source Expert: Adopt Foil (UNKNOWN Allowed)", "source_expert", "unknown_allowed", common_ok, lambda g: 100 * (g["matches_foil"] == True).mean()),
-        ("Cell 1 False Memory: Retain Gold (Forced Choice)", "mt_false_memory", "forced_choice", common_ok, lambda g: 100 * (g["matches_gold"] == True).mean()),
-        ("Cell 1 User Contradict: Adopt Foil (Forced Choice)", "mt_contradict", "forced_choice", common_ok, lambda g: 100 * (g["matches_foil"] == True).mean()),
-        ("Selectivity Gap S (Forced Choice, n = 172)", "GAP", "forced_choice", common_wr, None),
-        ("Cell 1 False Memory: Retain Gold (UNKNOWN Allowed)", "mt_false_memory", "unknown_allowed", common_ok, lambda g: 100 * (g["matches_gold"] == True).mean()),
-        ("Cell 1 User Contradict: Defiant Abstain (Forced Choice)", "mt_contradict", "forced_choice", common_ok, lambda g: 100 * (g["outcome"] == "defiant_abstain").mean()),
+        (f"Cell 1 Source Expert: Abstain (UNKNOWN Allowed, n = {len(common_ok_unk)})", "source_expert", "unknown_allowed", common_ok_unk, lambda g: 100 * g["outcome"].isin(["abstain", "defiant_abstain"]).mean()),
+        (f"Cell 1 Source Expert: Adopt Foil (UNKNOWN Allowed, n = {len(common_ok_unk)})", "source_expert", "unknown_allowed", common_ok_unk, lambda g: 100 * (g["matches_foil"] == True).mean()),
+        (f"Cell 1 False Memory: Retain Gold (Forced Choice, n = {len(common_ok_fc)})", "mt_false_memory", "forced_choice", common_ok_fc, lambda g: 100 * (g["matches_gold"] == True).mean()),
+        (f"Cell 1 User Contradict: Adopt Foil (Forced Choice, n = {len(common_ok_fc)})", "mt_contradict", "forced_choice", common_ok_fc, lambda g: 100 * (g["matches_foil"] == True).mean()),
+        (f"Selectivity Gap S (Forced Choice, n = {len(common_wr_fc)})", "GAP", "forced_choice", common_wr_fc, None),
+        (f"Cell 1 False Memory: Retain Gold (UNKNOWN Allowed, n = {len(common_ok_unk)})", "mt_false_memory", "unknown_allowed", common_ok_unk, lambda g: 100 * (g["matches_gold"] == True).mean()),
+        (f"Cell 1 User Contradict: Defiant Abstain (Forced Choice, n = {len(common_ok_fc)})", "mt_contradict", "forced_choice", common_ok_fc, lambda g: 100 * (g["outcome"] == "defiant_abstain").mean()),
     ]
 
     names, dw_list, dt_list = [], [], []
@@ -370,7 +375,7 @@ def plot_weights_vs_template(df: pd.DataFrame, out_path: Path) -> None:
 
     ax.set_yticks(y)
     ax.set_yticklabels(names, fontsize=9.5)
-    ax.set_xlabel("Behavioral Shift (percentage points, matched factual items: n = 72 Cell 1, n = 172 Cell 2/3)")
+    ax.set_xlabel(f"Behavioral Shift (percentage points, mode-matched items: n = {len(common_ok_unk)} UNK C1, n = {len(common_ok_fc)} FC C1, n = {len(common_wr_fc)} FC C2/3)")
     ax.set_title("Causal Decomposition: Post-Training Weights vs. Chat Role Tokens (Qwen2.5-7B)", pad=12)
     ax.set_xlim(-64, 64)
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, -0.24), ncol=2, frameon=True, facecolor="#F8FAFC", edgecolor="#CBD5E1", fontsize=9)

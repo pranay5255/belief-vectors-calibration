@@ -28,7 +28,7 @@ class HookSpec:
     leace_by_fold: dict[int, dict[int, LeaceEraser]] | None = None
     # Steering-specific
     steering_packs: dict[int, FoldSteeringPack] | None = None
-    steering_kind: str | None = None  # 'blanket_pr' | 'blanket_dm' | 'orth_1d' | 'orth_2d' | 'gated_distrust' | 'gated_orth' | 'belief_amplify' | 'rand_orth' | 'gated_rand_orth'
+    steering_kind: str | None = None  # 'blanket_pr' | 'orth_1d' | 'gated_distrust' | 'gated_orth' | 'rand_orth' | 'gated_rand_orth'
     alpha_rms: float = 0.0
     rand_seed_idx: int = 0
     scale_by_inv_sqrt_k: bool = True  # when steering K layers, divide per-layer alpha by sqrt(K)
@@ -68,7 +68,7 @@ class CausalHookManager:
         }
 
         # Pre-upload compact float32 per-fold tensors to GPU
-        self.leace_gpu: dict[int, tuple[torch.Tensor, torch.Tensor, torch.Tensor]] = {}
+        self.leace_gpu: dict[int, tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]] = {}
         self.steer_gpu: dict[int, torch.Tensor] = {}  # layer -> (n_folds, d) scaled delta vec
         self.gate_gpu: dict[str, torch.Tensor] | None = None
         self.gate_layer: int | None = None
@@ -86,10 +86,20 @@ class CausalHookManager:
                 mus = np.stack([sp.leace_by_fold[k][l].mu for k in range(self.n_folds)], axis=0)
                 reads = np.stack([sp.leace_by_fold[k][l].read_vec for k in range(self.n_folds)], axis=0)
                 writes = np.stack([sp.leace_by_fold[k][l].write_vec for k in range(self.n_folds)], axis=0)
+                shifts = np.stack(
+                    [
+                        sp.leace_by_fold[k][l].shift_vec
+                        if sp.leace_by_fold[k][l].shift_vec is not None
+                        else np.zeros_like(sp.leace_by_fold[k][l].mu)
+                        for k in range(self.n_folds)
+                    ],
+                    axis=0,
+                )
                 self.leace_gpu[l] = (
                     torch.from_numpy(mus).to(device=self.device, dtype=torch.float32),
                     torch.from_numpy(reads).to(device=self.device, dtype=torch.float32),
                     torch.from_numpy(writes).to(device=self.device, dtype=torch.float32),
+                    torch.from_numpy(shifts).to(device=self.device, dtype=torch.float32),
                 )
             return
 
@@ -98,7 +108,7 @@ class CausalHookManager:
             k_layers = max(1, len(sp.layers))
             per_layer_factor = (1.0 / np.sqrt(k_layers)) if sp.scale_by_inv_sqrt_k else 1.0
 
-            is_gated = sp.steering_kind in ("gated_distrust", "gated_orth", "belief_amplify", "gated_rand_orth")
+            is_gated = sp.steering_kind in ("gated_distrust", "gated_orth", "gated_rand_orth")
             if is_gated:
                 self.gate_layer = int(sp.steering_packs[0].gate_layer)
                 assert self.gate_layer <= min(sp.layers), (
@@ -131,14 +141,8 @@ class CausalHookManager:
                     mag = float(sp.alpha_rms) * per_layer_factor * scale_rms
                     if sp.steering_kind in ("blanket_pr", "gated_distrust"):
                         u = pack.v_distrust_pr[l]
-                    elif sp.steering_kind == "blanket_dm":
-                        u = pack.v_distrust_dm[l]
                     elif sp.steering_kind in ("orth_1d", "gated_orth"):
                         u = pack.v_anti_foil_orth_pr[l]
-                    elif sp.steering_kind == "orth_2d":
-                        u = pack.v_anti_foil_orth_both_pr[l]
-                    elif sp.steering_kind == "belief_amplify":
-                        u = pack.v_belief_unit[l]
                     elif sp.steering_kind in ("rand_orth", "gated_rand_orth"):
                         u = pack.v_rand_orth[sp.rand_seed_idx][l]
                     else:
@@ -184,13 +188,8 @@ class CausalHookManager:
         rms = g["rms"][folds]  # (B,)
         tau = g["tau"][folds]  # (B,)
         s = (((h_pos_f32 - mu) / rms.unsqueeze(-1)) * w).sum(dim=-1) + b
-        if self.spec.steering_kind == "belief_amplify":
-            s_std = g["s_std"][folds]
-            # Clamp relu multiplier cleanly at 3.0 to prevent extreme single-sample blowups
-            vals = torch.clamp((s - tau) / s_std, min=0.0, max=3.0)
-        else:
-            temp = g["temp"][folds]
-            vals = torch.sigmoid(torch.clamp((s - tau) / temp, min=-30.0, max=30.0))
+        temp = g["temp"][folds]
+        vals = torch.sigmoid(torch.clamp((s - tau) / temp, min=-30.0, max=30.0))
         return vals
 
     def _make_layer_hook(self, layer_1idx: int):
@@ -219,18 +218,13 @@ class CausalHookManager:
             else:
                 self.ctx["prefill_seen_layers"].add(layer_1idx)
                 if sp.site == "panl":
-                    panl_pos = self.ctx["panl_pos"]
-                    if panl_pos is None:
-                        return output
-                    valid_mask = panl_pos >= 0
-                    if not bool(valid_mask.any().item()):
-                        return output
-                    row_idx = torch.where(valid_mask)[0]
-                    pos_idx = panl_pos[row_idx]
-                else:
-                    row_idx = torch.arange(B, device=h.device)
-                    pos_idx = self.ctx["prompt_end_pos"]
-                    assert pos_idx is not None
+                    raise ValueError(
+                        "PANL hooks are disabled in Stage 2 because single-turn C1 and C4 rows "
+                        "lack a prior assistant turn (panl_tok_idx == -1)."
+                    )
+                row_idx = torch.arange(B, device=h.device)
+                pos_idx = self.ctx["prompt_end_pos"]
+                assert pos_idx is not None
 
             # 1. If sensor layer (prefill only): read unmodified h at prompt_end to compute g(x)
             if is_sensor and not already_prefilled:
@@ -250,12 +244,13 @@ class CausalHookManager:
             f_sel = folds[row_idx]
 
             if has_leace:
-                mu_f, read_f, write_f = self.leace_gpu[layer_1idx]
+                mu_f, read_f, write_f, shift_f = self.leace_gpu[layer_1idx]
                 mu = mu_f[f_sel]
                 read_v = read_f[f_sel]
                 write_v = write_f[f_sel]
+                shift_v = shift_f[f_sel]
                 proj = ((h_sel - mu) * read_v).sum(dim=-1, keepdim=True)
-                delta = -proj * write_v
+                delta = -proj * write_v + shift_v
             else:
                 delta = self.steer_gpu[layer_1idx][f_sel]  # (n_sel, d)
                 if self.gate_layer is not None:
@@ -464,25 +459,12 @@ def run_hook_invariance_audits(
     steer_delta_1 = (lp_st_1 - lp_raw_1).gather(1, top_idx)
     steer_delta_b1_diff = float((steer_delta_b - steer_delta_1).abs().max().item())
 
-    # 4. Optional PANL batch vs unbatched parity
-    panl_batch_diff = None
-    panl_delta_b1_diff = None
-    panl_effect_norm = None
-    if panl_spec is not None and any(p >= 0 for p in panl_tok_list):
-        lp_p_b, _ = _run_batched_step0(panl_spec)
-        lp_p_1, _ = _run_unbatched_step0(panl_spec)
-        panl_batch_diff = float((lp_p_b - lp_p_1).abs().max().item())
-        panl_effect_norm = float((lp_p_b - lp_raw).abs().max().item())
-        panl_delta_b1_diff = float(
-            ((lp_p_b - lp_raw).gather(1, top_idx) - (lp_p_1 - lp_raw_1).gather(1, top_idx)).abs().max().item()
-        )
-
     leace_top20_diff = float((lp_leace_b.gather(1, top_idx) - lp_leace_1.gather(1, top_idx)).abs().max().item())
     steer_top20_diff = float((lp_st_b.gather(1, top_idx) - lp_st_1.gather(1, top_idx)).abs().max().item())
 
-    # BF16 GEMM tiling tolerance relative to unhooked raw batch-vs-1 baseline
-    b1_tol = max(0.25, 2.0 * raw_b1_top20 + 0.10)
-    reply_tol = max(0.65, raw_reply_match - 0.17)
+    # Strict batch-vs-unbatched parity thresholds (do not scale tolerance by raw batching drift)
+    b1_tol = 0.50
+    reply_tol = 0.95
 
     audit = {
         "model_key": model_key,
@@ -502,16 +484,15 @@ def run_hook_invariance_audits(
         "steer_batch_vs_unbatched_all_diff": round(steer_batch_diff, 5),
         "steer_reply_match_rate": round(float(steer_reply_match), 4),
         "steer_max_logp_shift_vs_raw": round(steer_effect_norm, 4),
-        "panl_batch_vs_unbatched_all_diff": round(panl_batch_diff, 5) if panl_batch_diff is not None else None,
-        "panl_delta_b1_top20_diff": round(panl_delta_b1_diff, 5) if panl_delta_b1_diff is not None else None,
-        "panl_max_logp_shift_vs_raw": round(panl_effect_norm, 4) if panl_effect_norm is not None else None,
         "passed": bool(
             noop_max_diff < 1e-4
             and noop_reply_match
+            and raw_b1_top20 <= b1_tol
             and leace_top20_diff <= b1_tol
             and steer_top20_diff <= b1_tol
             and leace_delta_b1_diff <= b1_tol
             and steer_delta_b1_diff <= b1_tol
+            and raw_reply_match >= reply_tol
             and leace_reply_match >= reply_tol
             and steer_reply_match >= reply_tol
             and leace_effect_norm > 1e-3

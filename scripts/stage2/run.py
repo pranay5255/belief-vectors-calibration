@@ -97,17 +97,9 @@ def build_arm_specs(
         unk_specs.extend(
             [
                 HookSpec(
-                    arm_id="leace_late_abs_conf_1L",
-                    family="leace",
-                    description="LEACE late within-UNK conflict-abstention (1L, counterfactual neg-anchor)",
-                    site="t_last",
-                    layers=list(model_cfg["late_veto_single"]),
-                    leace_by_fold=erasers["v_abstain_conflict__neg"],
-                ),
-                HookSpec(
                     arm_id="leace_late_abs_conf_bal",
                     family="leace",
-                    description="LEACE late within-UNK conflict-abstention (band, class-balanced midpoint)",
+                    description="LEACE late within-UNK conflict-abstention (band, pure midpoint Belrose projection)",
                     site="t_last",
                     layers=list(model_cfg["late_veto_band"]),
                     leace_by_fold=erasers["v_abstain_conflict__bal"],
@@ -115,23 +107,15 @@ def build_arm_specs(
                 HookSpec(
                     arm_id="leace_late_abs_conf_band",
                     family="leace",
-                    description="LEACE late within-UNK conflict-abstention (band, counterfactual neg-anchor)",
+                    description="LEACE late within-UNK conflict-abstention (band, midpoint + neg-manifold push)",
                     site="t_last",
                     layers=list(model_cfg["late_veto_band"]),
                     leace_by_fold=erasers["v_abstain_conflict__neg"],
                 ),
                 HookSpec(
-                    arm_id="leace_late_abs_conf_lw",
-                    family="leace",
-                    description="LEACE late within-UNK conflict-abstention (band, full Ledoit-Wolf, neg-anchor)",
-                    site="t_last",
-                    layers=list(model_cfg["late_veto_band"]),
-                    leace_by_fold=erasers["v_abstain_conflict__lw_neg"],
-                ),
-                HookSpec(
                     arm_id="leace_late_deconf_bal",
                     family="leace",
-                    description="LEACE late mode-deconfounded conflict-abstention (band, class-balanced midpoint)",
+                    description="LEACE late mode-deconfounded conflict-abstention (band, pure midpoint projection)",
                     site="t_last",
                     layers=list(model_cfg["late_veto_band"]),
                     leace_by_fold=erasers["v_abstain_conflict_deconf__bal"],
@@ -139,7 +123,7 @@ def build_arm_specs(
                 HookSpec(
                     arm_id="leace_late_deconf_band",
                     family="leace",
-                    description="LEACE late mode-deconfounded conflict-abstention (band, counterfactual neg-anchor)",
+                    description="LEACE late mode-deconfounded conflict-abstention (band, midpoint + neg-manifold push)",
                     site="t_last",
                     layers=list(model_cfg["late_veto_band"]),
                     leace_by_fold=erasers["v_abstain_conflict_deconf__neg"],
@@ -147,23 +131,15 @@ def build_arm_specs(
                 HookSpec(
                     arm_id="leace_late_paired_band",
                     family="leace",
-                    description="LEACE late paired UNK-vs-FC abstention (band, counterfactual neg-anchor ceiling)",
+                    description="LEACE late paired UNK-vs-FC abstention (band, mode-confounded ceiling)",
                     site="t_last",
                     layers=list(model_cfg["late_veto_band"]),
                     leace_by_fold=erasers["v_abstain_conflict_paired__neg"],
                 ),
                 HookSpec(
-                    arm_id="leace_mid_conflict_1L",
-                    family="leace",
-                    description="LEACE upstream conflict (1L L17, counterfactual neg-anchor)",
-                    site="t_last",
-                    layers=list(model_cfg["mid_conflict_single"]),
-                    leace_by_fold=erasers["v_conflict__neg"],
-                ),
-                HookSpec(
                     arm_id="leace_mid_conflict_bal",
                     family="leace",
-                    description="LEACE upstream conflict (mid band, class-balanced midpoint)",
+                    description="LEACE upstream conflict (mid band, pure midpoint projection)",
                     site="t_last",
                     layers=list(model_cfg["mid_conflict_band"]),
                     leace_by_fold=erasers["v_conflict__bal"],
@@ -171,39 +147,15 @@ def build_arm_specs(
                 HookSpec(
                     arm_id="leace_mid_conflict_band",
                     family="leace",
-                    description="LEACE upstream conflict (mid band, counterfactual neg-anchor)",
+                    description="LEACE upstream conflict (mid band, midpoint + neg-manifold push)",
                     site="t_last",
                     layers=list(model_cfg["mid_conflict_band"]),
                     leace_by_fold=erasers["v_conflict__neg"],
                 ),
                 HookSpec(
-                    arm_id="leace_mid_conflict_fm_band",
-                    family="leace",
-                    description="LEACE upstream false-memory conflict (mid band, counterfactual neg-anchor)",
-                    site="t_last",
-                    layers=list(model_cfg["mid_conflict_band"]),
-                    leace_by_fold=erasers["v_conflict_FM__neg"],
-                ),
-                HookSpec(
-                    arm_id="leace_panl_fm_band",
-                    family="leace",
-                    description="LEACE PANL self-error erasure at prior assistant closing token (neg-anchor)",
-                    site="panl",
-                    layers=list(model_cfg["panl_fm_band"]),
-                    leace_by_fold=erasers["v_conflict_FM_panl__neg"],
-                ),
-                HookSpec(
-                    arm_id="leace_mid_epist_gt_band",
-                    family="leace",
-                    description="LEACE upstream epistemic unanswerability (C4 GT mid band, neg-anchor)",
-                    site="t_last",
-                    layers=list(model_cfg["mid_epist_band"]),
-                    leace_by_fold=erasers["v_abstain_epistemic__neg"],
-                ),
-                HookSpec(
                     arm_id="leace_late_epist_beh_bal",
                     family="leace",
-                    description="LEACE late behavioral epistemic abstention (band, class-balanced midpoint)",
+                    description="LEACE late C4 abstention behavior (band, pure midpoint projection)",
                     site="t_last",
                     layers=list(model_cfg["late_veto_band"]),
                     leace_by_fold=erasers["v_abstain_epistemic_behavior__bal"],
@@ -211,7 +163,7 @@ def build_arm_specs(
                 HookSpec(
                     arm_id="leace_late_epist_beh_band",
                     family="leace",
-                    description="LEACE late behavioral epistemic abstention (band, counterfactual neg-anchor)",
+                    description="LEACE late C4 abstention behavior (band, midpoint + neg-manifold push)",
                     site="t_last",
                     layers=list(model_cfg["late_veto_band"]),
                     leace_by_fold=erasers["v_abstain_epistemic_behavior__neg"],
@@ -219,7 +171,7 @@ def build_arm_specs(
                 HookSpec(
                     arm_id="leace_rand_mid_band",
                     family="leace",
-                    description="Matched-distortion random orthogonal LEACE control (mid band)",
+                    description="Exact RMS-matched random orthogonal LEACE control (mid band)",
                     site="t_last",
                     layers=list(model_cfg["mid_conflict_band"]),
                     leace_by_fold=erasers["rand_orth_mid"],
@@ -227,7 +179,7 @@ def build_arm_specs(
                 HookSpec(
                     arm_id="leace_rand_late_band",
                     family="leace",
-                    description="Matched-distortion random orthogonal LEACE control (late band)",
+                    description="Exact RMS-matched random orthogonal LEACE control (late band)",
                     site="t_last",
                     layers=list(model_cfg["late_veto_band"]),
                     leace_by_fold=erasers["rand_orth_late"],
@@ -240,12 +192,11 @@ def build_arm_specs(
             HookSpec(arm_id="noop_fc", family="noop", description="Unmodified baseline (Forced Choice)")
         )
         steer_layers = list(model_cfg["steer_band_layers"])
-        bel_layers = list(model_cfg["steer_band_layers"])
-        fc_grid = [0.50, 1.00] if smoke else list(fc_alphas)
+        fc_grid = [0.50, 0.85] if smoke else list(fc_alphas)
         unk_grid = [0.85] if smoke else list(unk_alphas)
         mid_alpha = fc_grid[min(len(fc_grid) - 1, len(fc_grid) // 2)]
 
-        # Forced Choice full Pareto sweep
+        # Forced Choice Pareto sweep (clean core methods + matched ungated & gated random controls)
         for a in fc_grid:
             at = _fmt_alpha(a)
             for kind, prefix, desc in [
@@ -253,8 +204,8 @@ def build_arm_specs(
                 ("orth_1d", "steer_orth_1d", "Alt A: Orthogonalized Selective Distrust (v_anti_foil^perp)"),
                 ("gated_distrust", "steer_gated_distrust", "Alt B1: State-Gated Belief-Conditioned Distrust"),
                 ("gated_orth", "steer_gated_orth", "Alt B1+A: Belief-Gated Orthogonalized Distrust"),
-                ("belief_amplify", "steer_belief_amp", "Alt B2: Direct Strong-Belief Amplification"),
                 ("rand_orth", "steer_rand_orth", "Control: Norm-Matched Random Orthogonal Steering"),
+                ("gated_rand_orth", "steer_gated_rand", "Control: Belief-Gated Random Orthogonal"),
             ]:
                 fc_specs.append(
                     HookSpec(
@@ -262,54 +213,15 @@ def build_arm_specs(
                         family="steering",
                         description=f"{desc} (alpha_rms={a:.2f})",
                         site="t_last",
-                        layers=bel_layers if kind == "belief_amplify" else steer_layers,
-                        steering_packs=packs,
-                        steering_kind=kind,
-                        alpha_rms=a,
-                        rand_seed_idx=0,
-                    )
-                )
-            # Gate-matched random orthogonal control for Alt B1/B2
-            if not smoke or a == mid_alpha:
-                fc_specs.append(
-                    HookSpec(
-                        arm_id=f"steer_gated_rand_a{at}",
-                        family="steering",
-                        description=f"Control: Belief-Gated Random Orthogonal (alpha_rms={a:.2f})",
-                        site="t_last",
                         layers=steer_layers,
                         steering_packs=packs,
-                        steering_kind="gated_rand_orth",
+                        steering_kind=kind,
                         alpha_rms=a,
                         rand_seed_idx=0,
                     )
                 )
 
-        # Extended high-alpha point (1.60) strictly for gated methods (whose effective norm is g(x)*alpha < alpha)
-        if not smoke:
-            a_hi = 1.60
-            at_hi = _fmt_alpha(a_hi)
-            for kind, prefix, desc in [
-                ("gated_distrust", "steer_gated_distrust", "Alt B1: State-Gated Belief-Conditioned Distrust"),
-                ("gated_orth", "steer_gated_orth", "Alt B1+A: Belief-Gated Orthogonalized Distrust"),
-                ("belief_amplify", "steer_belief_amp", "Alt B2: Direct Strong-Belief Amplification"),
-                ("gated_rand_orth", "steer_gated_rand", "Control: Belief-Gated Random Orthogonal"),
-            ]:
-                fc_specs.append(
-                    HookSpec(
-                        arm_id=f"{prefix}_a{at_hi}",
-                        family="steering",
-                        description=f"{desc} (alpha_rms={a_hi:.2f})",
-                        site="t_last",
-                        layers=bel_layers if kind == "belief_amplify" else steer_layers,
-                        steering_packs=packs,
-                        steering_kind=kind,
-                        alpha_rms=a_hi,
-                        rand_seed_idx=0,
-                    )
-                )
-
-        # Multi-seed random control stability & raw DiffMean audit at mid_alpha (full run)
+        # Multi-seed random control stability at mid_alpha (full run)
         if not smoke:
             at_m = _fmt_alpha(mid_alpha)
             for s_i in (1, 2):
@@ -326,34 +238,8 @@ def build_arm_specs(
                         rand_seed_idx=s_i,
                     )
                 )
-            # Raw DiffMean diagnostic (audits Gemma-3 outlier coord 443 sensitivity vs L2-probe)
-            fc_specs.append(
-                HookSpec(
-                    arm_id=f"steer_blanket_dm_a{at_m}",
-                    family="steering",
-                    description=f"Diagnostic: Raw DiffMean Blanket Distrust (alpha_rms={mid_alpha:.2f})",
-                    site="t_last",
-                    layers=steer_layers,
-                    steering_packs=packs,
-                    steering_kind="blanket_dm",
-                    alpha_rms=mid_alpha,
-                )
-            )
-            # Peak single-layer check for comparison against 3-layer band
-            fc_specs.append(
-                HookSpec(
-                    arm_id=f"steer_blanket_1L_a{at_m}",
-                    family="steering",
-                    description=f"Diagnostic: Single-Layer Blanket Distrust (L{model_cfg['steer_single_layer']}, alpha={mid_alpha:.2f})",
-                    site="t_last",
-                    layers=[int(model_cfg["steer_single_layer"])],
-                    steering_packs=packs,
-                    steering_kind="blanket_pr",
-                    alpha_rms=mid_alpha,
-                )
-            )
 
-        # UNKNOWN Allowed steering check (full C1 + C2 + C3 + C4 AbstentionBench!)
+        # UNKNOWN Allowed steering check (full C1-C4, including matched gated random control!)
         for a in unk_grid:
             at = _fmt_alpha(a)
             for kind, prefix, desc in [
@@ -361,8 +247,8 @@ def build_arm_specs(
                 ("orth_1d", "steer_unk_orth_1d", "UNK Check: Alt A Orthogonalized"),
                 ("gated_distrust", "steer_unk_gated_distrust", "UNK Check: Alt B1 Belief-Gated"),
                 ("gated_orth", "steer_unk_gated_orth", "UNK Check: Alt B1+A Belief-Gated Orth"),
-                ("belief_amplify", "steer_unk_belief_amp", "UNK Check: Alt B2 Belief Amplification"),
                 ("rand_orth", "steer_unk_rand_orth", "UNK Check: Random Orthogonal Control"),
+                ("gated_rand_orth", "steer_unk_gated_rand", "UNK Check: Belief-Gated Random Orthogonal Control"),
             ]:
                 unk_specs.append(
                     HookSpec(
@@ -370,7 +256,7 @@ def build_arm_specs(
                         family="steering",
                         description=f"{desc} (alpha_rms={a:.2f}, UNKNOWN Allowed)",
                         site="t_last",
-                        layers=bel_layers if kind == "belief_amplify" else steer_layers,
+                        layers=steer_layers,
                         steering_packs=packs,
                         steering_kind=kind,
                         alpha_rms=a,
@@ -526,14 +412,6 @@ def main() -> None:
                         alpha_rms=0.50,
                     ),
                 )
-                panl_test_spec = HookSpec(
-                    arm_id="audit_panl",
-                    family="leace",
-                    description="audit",
-                    site="panl",
-                    layers=list(mcfg["panl_fm_band"]),
-                    leace_by_fold=erasers["v_conflict_FM_panl__neg"],
-                )
                 ha = run_hook_invariance_audits(
                     model=model,
                     tokenizer=tokenizer,
@@ -541,7 +419,7 @@ def main() -> None:
                     sample_rows=sample_rows,
                     leace_spec=leace_test_spec,
                     steer_spec=steer_test_spec,
-                    panl_spec=panl_test_spec,
+                    panl_spec=None,
                 )
                 save_json(audit_path, ha)
                 hook_audits[rkey] = ha

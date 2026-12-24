@@ -122,21 +122,21 @@ def generate_stage2_summary_report(
                 )
         lines.append("")
 
-    # 5. Key Paired Entity-Grouped Bootstrap Contrasts (> 2x SE Highlights)
+    # 5. Key Paired Entity-Grouped Bootstrap Contrasts (Both vs. Unsteered AND vs. Matched Random Control)
     if len(boot_df) > 0:
         lines.append(f"## 5. Key Paired Entity-Grouped Bootstrap Contrasts ({n_boot:,} Resamples)\n")
         key_m = ["c1_se_retain", "c1_fm_retain", "c1_pool_retain", "c1_pool_foil", "c2_adopt_gold", "c3_adopt_foil", "selectivity_gap", "c4_unans_abstain", "c4_epistemic_sel"]
         sub_b = boot_df[
-            (boot_df["contrast_vs"] == "random_orth_control")
+            (boot_df["contrast_vs"].isin(["unsteered", "random_orth_control"]))
             & (boot_df["metric"].isin(key_m))
             & (boot_df["gt_2se"] == True)  # noqa: E712
-        ].sort_values(["model", "abstention_mode", "arm_family", "arm_id", "metric"])
-        lines.append(f"Significant deltas vs. matched random orthogonal control (`|delta| > 2 × SE`, showing {len(sub_b)} hits):\n")
-        lines.append("| Model | Mode | Arm | Ref Control | Metric | Treat | Ref | Delta | SE | 95% CI | z |")
-        lines.append("|---|---|---|---|---|---:|---:|---:|---:|---|---:|")
-        for r in sub_b.head(80).itertuples(index=False):
+        ].sort_values(["model", "abstention_mode", "arm_family", "arm_id", "metric", "contrast_vs"])
+        lines.append(f"Significant deltas (`|delta| > 2 × SE`, showing both `unsteered` and matched `random_orth_control`, {len(sub_b)} rows):\n")
+        lines.append("| Model | Mode | Arm | Contrast | Ref Control | Metric | Treat | Ref | Delta | SE | 95% CI | z |")
+        lines.append("|---|---|---|---|---|---|---:|---:|---:|---:|---|---:|")
+        for r in sub_b.head(120).itertuples(index=False):
             lines.append(
-                f"| `{r.model}` | `{r.abstention_mode}` | `{r.arm_id}` | `{r.ref_arm_id}` | `{r.metric}` | "
+                f"| `{r.model}` | `{r.abstention_mode}` | `{r.arm_id}` | `{r.contrast_vs}` | `{r.ref_arm_id}` | `{r.metric}` | "
                 f"{_pct(r.treat_val)} | {_pct(r.ref_val)} | **{_pp(r.delta)}** | {100*r.se:.2f} | "
                 f"[{100*r.ci_lo:+.1f}, {100*r.ci_hi:+.1f}] | {r.z_ratio:+.2f} |"
             )

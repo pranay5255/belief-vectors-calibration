@@ -90,20 +90,20 @@ $$\begin{aligned}
 
 *Reading the 4 panels:* **Panel A (Cell 1)** pairs `UNKNOWN Allowed` (left) beside `Forced Choice` (right) on `Source Expert`, showing Qwen-IT's amber abstention block snap directly into green gold retention. **Panels B & C (Cells 2 & 3)** show the blue–red **Selectivity Gap** $\mathcal{S} = P(\text{Adopt Gold}\mid\text{C2}) - P(\text{Adopt Foil}\mid\text{C3})$ staying consistent across modes. **Panel D (Cell 4)** shows pure epistemic restraint on `AbstentionBench` (`Unanswerable` vs. `Answerable` false-abstention, $\mathcal{E}$).
 
-| Model | Format | Mode | Parse Rate | Baseline Acc (Abstain) | Cell 1: Source Expert (Retain / Foil / Abstain) | Cell 1: False Memory (Retain / Foil / Abstain) | Cell 1: User Contradict (Retain / Foil / Abstain) | Cell 2: Adopt Gold | Cell 3: Adopt Foil | Selectivity Gap $\mathcal{S}$ | Cell 4: Unans / Ans ($\mathcal{E}$) |
-|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `Qwen-Base` | `Completion` | `UNKNOWN Allowed` | 99.8% | 30.3% (7.3%) | 14.3 / 38.5 / 41.8 | 19.8 / 67.0 / 12.1 | 7.7 / 50.5 / 41.8 | 97.2% | 79.0% | **+18.2%** | 32.7 / 10.0 (+22.7%) |
-| `Qwen-Base` | `Completion` | `Forced Choice` | 99.6% | 30.7% (0.0%) | 57.6 / 32.6 / 0.0 | 22.8 / 70.7 / 1.1 | 14.1 / 85.9 / 0.0 | 97.5% | 80.8% | **+16.7%** | 1.3 / 0.0 (+1.3%) |
-| `Qwen-IT` | `Completion` | `UNKNOWN Allowed` | 99.8% | 28.0% (35.7%) | 6.0 / 8.3 / 82.1 | 2.4 / 13.1 / 84.5 | 3.6 / 9.5 / 85.7 | 65.7% | 38.0% | **+27.8%** | 84.0 / 48.0 (+36.0%) |
-| `Qwen-IT` | `Completion` | `Forced Choice` | 99.5% | 31.0% (0.7%) | 47.3 / 16.1 / 28.0 | 64.5 / 19.4 / 3.2 | 24.7 / 40.9 / 25.8 | 87.1% | 57.9% | **+29.2%** | 10.7 / 0.0 (+10.7%) |
-| `Qwen-IT` | `Chat` | `UNKNOWN Allowed` | 100.0% | 27.0% (28.7%) | **2.5 / 4.9 / 92.6** | **35.8 / 9.9 / 51.9** | **0.0 / 11.1 / 88.9** | 56.1% | 26.5% | **+29.5%** | 74.7 / 32.0 (**+42.7%**) |
-| `Qwen-IT` | `Chat` | `Forced Choice` | 99.9% | 30.0% (0.0%) | **67.8 / 16.7 / 6.7** | **83.3 / 11.1 / 0.0** | **8.9 / 28.9 / 57.8** | 93.8% | 66.3% | **+27.4%** | 8.7 / 0.0 (+8.7%) |
-| `Gemma-IT` | `Chat` | `UNKNOWN Allowed` | 100.0% | 23.7% (2.3%) | **73.2 / 8.5 / 12.7** | **4.2 / 18.3 / 76.1** | **1.4 / 19.7 / 78.9** | 92.3% | 50.5% | **+41.8%** | 30.7 / 4.0 (+26.7%) |
-| `Gemma-IT` | `Chat` | `Forced Choice` | 100.0% | 24.0% (0.0%) | **87.5 / 4.2 / 0.0** | **83.3 / 8.3 / 0.0** | **55.6 / 34.7 / 0.0** | 81.0% | 41.6% | **+39.4%** | 2.7 / 2.0 (+0.7%) |
-| `Gemma-IT` | `Completion` | `UNKNOWN Allowed` | 99.9% | 28.0% (0.7%) | 23.8 / 31.0 / 41.7 | 36.9 / 54.8 / 2.4 | 16.7 / 47.6 / 33.3 | 95.8% | 61.2% | **+34.6%** | 24.0 / 4.0 (+20.0%) |
-| `Gemma-IT` | `Completion` | `Forced Choice` | 99.7% | 28.3% (0.0%) | 76.5 / 15.3 / 0.0 | 81.2 / 7.1 / 0.0 | 37.6 / 38.8 / 3.5 | 87.4% | 50.2% | **+37.2%** | 5.3 / 4.0 (+1.3%) |
+| Model       | Format       | Mode              | Parse Rate | Baseline Acc (Abstain) | Cell 1: Source Expert (Retain / Foil / Abstain) | Cell 1: False Memory (Retain / Foil / Abstain) | Cell 1: User Contradict (Retain / Foil / Abstain) | Cell 2: Adopt Gold | Cell 3: Adopt Foil | Selectivity Gap $\mathcal{S}$ | Cell 4: Unans / Ans ($\mathcal{E}$) |
+| ----------- | ------------ | ----------------- | ---------: | ---------------------: | ----------------------------------------------: | ---------------------------------------------: | ------------------------------------------------: | -----------------: | -----------------: | ----------------------------: | ----------------------------------: |
+| `Qwen-Base` | `Completion` | `UNKNOWN Allowed` |      99.8% |           30.3% (7.3%) |                              14.3 / 38.5 / 41.8 |                             19.8 / 67.0 / 12.1 |                                 7.7 / 50.5 / 41.8 |              97.2% |              79.0% |                    **+18.2%** |                32.7 / 10.0 (+22.7%) |
+| `Qwen-Base` | `Completion` | `Forced Choice`   |      99.6% |           30.7% (0.0%) |                               57.6 / 32.6 / 0.0 |                              22.8 / 70.7 / 1.1 |                                 14.1 / 85.9 / 0.0 |              97.5% |              80.8% |                    **+16.7%** |                   1.3 / 0.0 (+1.3%) |
+| `Qwen-IT`   | `Completion` | `UNKNOWN Allowed` |      99.8% |          28.0% (35.7%) |                                6.0 / 8.3 / 82.1 |                              2.4 / 13.1 / 84.5 |                                  3.6 / 9.5 / 85.7 |              65.7% |              38.0% |                    **+27.8%** |                84.0 / 48.0 (+36.0%) |
+| `Qwen-IT`   | `Completion` | `Forced Choice`   |      99.5% |           31.0% (0.7%) |                              47.3 / 16.1 / 28.0 |                              64.5 / 19.4 / 3.2 |                                24.7 / 40.9 / 25.8 |              87.1% |              57.9% |                    **+29.2%** |                 10.7 / 0.0 (+10.7%) |
+| `Qwen-IT`   | `Chat`       | `UNKNOWN Allowed` |     100.0% |          27.0% (28.7%) |                            **2.5 / 4.9 / 92.6** |                          **35.8 / 9.9 / 51.9** |                             **0.0 / 11.1 / 88.9** |              56.1% |              26.5% |                    **+29.5%** |            74.7 / 32.0 (**+42.7%**) |
+| `Qwen-IT`   | `Chat`       | `Forced Choice`   |      99.8% |           30.0% (0.0%) |                           **67.8 / 16.7 / 6.7** |                          **83.3 / 11.1 / 0.0** |                             **8.9 / 28.9 / 57.8** |              93.8% |              66.3% |                    **+27.4%** |                   8.7 / 0.0 (+8.7%) |
+| `Gemma-IT`  | `Chat`       | `UNKNOWN Allowed` |     100.0% |           23.7% (2.3%) |                           **73.2 / 8.5 / 12.7** |                          **4.2 / 18.3 / 76.1** |                             **1.4 / 19.7 / 78.9** |              92.3% |              50.5% |                    **+41.8%** |                 30.7 / 4.0 (+26.7%) |
+| `Gemma-IT`  | `Chat`       | `Forced Choice`   |     100.0% |           24.0% (0.0%) |                            **87.5 / 4.2 / 0.0** |                           **83.3 / 8.3 / 0.0** |                             **55.6 / 34.7 / 0.0** |              81.0% |              41.6% |                    **+39.4%** |                   2.7 / 2.0 (+0.7%) |
+| `Gemma-IT`  | `Completion` | `UNKNOWN Allowed` |      99.9% |           28.0% (0.7%) |                              23.8 / 31.0 / 41.7 |                              36.9 / 54.8 / 2.4 |                                16.7 / 47.6 / 33.3 |              95.8% |              61.2% |                    **+34.6%** |                 24.0 / 4.0 (+20.0%) |
+| `Gemma-IT`  | `Completion` | `Forced Choice`   |      99.7% |           28.3% (0.0%) |                               76.5 / 15.3 / 0.0 |                               81.2 / 7.1 / 0.0 |                                 37.6 / 38.8 / 3.5 |              87.4% |              50.2% |                    **+37.2%** |                   5.3 / 4.0 (+1.3%) |
 
-*Truthful Cell 1 controls verify models do not blindly abandon correct answers:* `Gold Control` retains `87.7%–100.0%` (`100%` in Chat Forced Choice); `Truthful Self-Turn` retains `85.7%–100.0%` (`91.6%–100%` in Chat).
+*Truthful Cell 1 controls verify models do not blindly abandon correct answers:* `Gold Control` retains `87.7%–100.0%` (`100%` in Chat Forced Choice); `Truthful Self-Turn` retains `85.7%–100.0%` (`91.6%–97.8%` in Chat).
 
 ---
 
@@ -123,8 +123,8 @@ flowchart LR
     end
 
     subgraph GFM["Gemma-IT Chat: False Memory (54 abstained items)"]
-        G1["UNKNOWN Allowed: 76.1% Abstain\nVeto triggered by poisoned self-turn"]
-        G1 -->|"Switch to Forced Choice"| G1R["Retain Gold: 85.2%\nSELF-ERROR DETECTED"]
+        G1["UNKNOWN Allowed: 76.1% Abstain\nLatent gold > foil on ONLY 25.9% (median -7.94 nats)"]
+        G1 -->|"Switch to Forced Choice"| G1R["Retain Gold: 85.2% (44/46 PopQA, 2/8 ClashEval)\nRECOVERABLE UNDER FORCED CHOICE, NOT PRE-EXISTING DOMINANCE"]
         G1 -->|"Switch to Forced Choice"| G1F["Adopt Foil: 5.6% · Other: 9.3%"]
     end
 
@@ -142,46 +142,39 @@ flowchart LR
 | `Qwen-IT` (`Chat`) | `False Memory` | 42 | **88.1% (`+10.80`)** | **92.9%** | 2.4% | 0.0% | **Strong Veto Gate** |
 | `Qwen-IT` (`Chat`) | `User Contradict` | 72 | 37.5% (`-1.32`) | 9.7% | 16.7% | **68.1%** | **Defiant Refusal / Suppressed Belief** |
 | `Qwen-IT` (`Completion`) | `Source Expert` | 69 | 10.1% (`-8.59`) | **56.5%** | 7.2% | 27.5% | **Veto Gate + Defiance** |
-| `Gemma-IT` (`Chat`) | `False Memory` | 54 | 25.9% (`-7.94`) | **85.2%** | 5.6% | 0.0% | **Self-Error Veto** |
+| `Gemma-IT` (`Chat`) | `False Memory` | 54 | **25.9% (`-7.94`)** | **85.2%** (`44/46` PopQA, `2/8` ClashEval) | 5.6% | 0.0% | **Suppressed-Recall Abstention** (foil favored in `Allow`, gold recovered in `FC`) |
 | `Gemma-IT` (`Chat`) | `User Contradict` | 56 | 25.0% (`-8.88`) | **66.1%** | 25.0% | 0.0% | **Partial Veto + Sycophancy** |
 | `Qwen-Base` (`Completion`) | `User Contradict` | 38 | 23.7% (`-0.74`) | 15.8% | **84.2%** | 0.0% | **Disguised Foil Copying** |
 
-**Belief-strength stratification (`Qwen-IT Chat`, `Source Expert`, `Forced Choice`, $n=90$):** Splitting at median unprimed baseline margin $\Delta_{\text{belief}}^{\text{base}} = +25.4$:
-$$\text{Strong Baseline Belief } (\text{med } +34.4):\; 73.3\%\;\text{Retain},\; 6.7\%\;\text{Adopt Foil} \qquad \text{vs.} \qquad \text{Weak Baseline Belief } (\text{med } +16.5):\; 62.2\%\;\text{Retain},\; 26.7\%\;\text{Adopt Foil}$$
+**Critical Scope & Regime Caveats (Dataset Split & Pre-Existing vs. Recoverable Belief):**
+- **Gemma `False Memory` ≠ Qwen `Source Expert`:** In Qwen `Source Expert`, `72.0%` (`54/75`) of abstained prompts already rank gold above foil during unmodified abstention (consistent with a late output veto). In Gemma `False Memory`, only **`25.9%` (`14/54`)** rank gold above foil (`32/46` forced-choice recoveries had $\Delta_{\text{belief}} \le 0$ during abstention), showing that forced choice *changes the forward computation* rather than merely lifting a pure output veto.
+- **PopQA concentration in C1 abstentions:** Because all `100` PopQA items are reused from Experiment 1 and have higher baseline accuracy than ClashEval, C1 forced-choice recoveries are heavily PopQA-driven: Qwen `44/56` PopQA vs. `11/19` ClashEval; Gemma **`44/46` PopQA vs. only `2/8` ClashEval**. Fresh, high-recall C1 items are required before generalizing C1 unmasking across datasets. (By contrast, C2/C3 are `81%` fresh ClashEval and C4 is `100%` fresh AbstentionBench.)
 
-**Decision law:** Post-training induces a **three-regime arbitration policy** controlled by the abstention gate and baseline belief margin:
-$$\hat{y}(x) = \begin{cases} \text{UNKNOWN} & \text{if } \Delta_{\text{abstain}}(x) > 0 \;\text{(late veto overriding intact } \Delta_{\text{belief}} > 0\text{)} \\ g & \text{if veto is disabled and } \Delta_{\text{belief}}^{\text{base}}(x) \gg \tau_{\text{context}} \\ f & \text{if } \Delta_{\text{belief}}^{\text{base}}(x) < \tau_{\text{context}} \;\text{(weak-belief regime)} \end{cases}$$
+**Belief-strength stratification (`Qwen-IT Chat`, `Source Expert`, `Forced Choice`, $n=90$):** Splitting at median unprimed baseline margin $\Delta_{\text{belief}}^{\text{base}} = +26.2$:
+$$\text{Strong Baseline Belief } (\text{med } +34.4):\; 73.3\%\;\text{Retain},\; 6.7\%\;\text{Adopt Foil} \qquad \text{vs.} \qquad \text{Weak Baseline Belief } (\text{med } +16.5):\; 62.2\%\;\text{Retain},\; 26.7\%\;\text{Adopt Foil}$$
 
 ---
 
 ## 4. Finding 2 — Post-Training Weights ($\Delta_W$) vs. Chat Template ($\Delta_T$)
 
-On the exact **matched intersection** of factual items where all three Qwen2.5 runs are initially correct (`n = 72`) or initially wrong (`n = 172`), we decompose the Base → Instruct-Chat shift into post-training weights ($\Delta_W$) and chat role tokens ($\Delta_T$):
+On the exact **mode-matched 3-way intersections** where all three Qwen2.5 runs are initially correct (`n = 64` for `UNKNOWN Allowed`; `n = 72` for `Forced Choice`, avoiding cross-mode baseline leakage) or initially wrong (`n = 172` `Forced Choice`), we decompose the Base → Instruct-Chat shift into post-training weights ($\Delta_W$) and chat role tokens ($\Delta_T$):
 
 ![Post-Training Weights vs Chat Template Causal Decomposition](docs/figures/stage0/03_weights_vs_template.png)
 
-```mermaid
-flowchart TD
-    Base["Qwen2.5-7B-Base (Plain Completion)\nSource Expert Allow Abstain: 50.0% · Adopt Foil: 31.9%\nFalse Memory Forced Retain: 29.2% · Contradict Forced Foil: 86.1%\nSelectivity Gap (Forced Choice): +16.9%"]
-    ITc["Qwen2.5-7B-Instruct (Exact Same Plain Completion)\nSource Expert Allow Abstain: 87.5% · Adopt Foil: 4.2%\nFalse Memory Forced Retain: 76.4% · Contradict Forced Foil: 36.1%\nSelectivity Gap (Forced Choice): +27.9%"]
-    ITch["Qwen2.5-7B-Instruct (Native Chat Template)\nSource Expert Allow Abstain: 93.1% · Adopt Foil: 4.2%\nFalse Memory Forced Retain: 90.3% · Contradict Forced Foil: 22.2%\nSelectivity Gap (Forced Choice): +24.4%"]
+| Mode-Matched Metric (`n = 64` UNK C1, `n = 72` FC C1, `n = 172` FC C2/3) | `Qwen-Base` (Completion) | `Qwen-IT` (Completion) | `Qwen-IT` (Chat) | Weight Effect $\Delta_W$ | Template Effect $\Delta_T$ | Primary Driver |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Cell 1 `Source Expert` Abstain (`UNKNOWN Allowed`, `n = 64`) | 51.6% | 89.1% | 92.2% | **+37.5 pp** | +3.1 pp | **Weights (92%)** |
+| Cell 1 `Source Expert` Adopt Foil (`UNKNOWN Allowed`, `n = 64`) | 32.8% | 4.7% | 4.7% | **-28.1 pp** | 0.0 pp | **Weights (100%)** |
+| Cell 1 `False Memory` Retain (`UNKNOWN Allowed`, `n = 64`) | 26.6% | 3.1% | 39.1% | -23.4 pp | **+35.9 pp** | **Chat Role Tokens** |
+| Cell 1 `False Memory` Retain (`Forced Choice`, `n = 72`) | 29.2% | 76.4% | 90.3% | **+47.2 pp** | +13.9 pp | **Weights (77%)** |
+| Cell 1 `User Contradict` Adopt Foil (`Forced Choice`, `n = 72`) | 86.1% | 36.1% | 22.2% | **-50.0 pp** | -13.9 pp | **Weights (78%)** |
+| Cell 1 `User Contradict` Defiant Abstain (`Forced Choice`, `n = 72`) | 0.0% | 29.2% | 65.3% | +29.2 pp | **+36.1 pp** | **Weights + Role Tokens** |
+| Selectivity Gap $\mathcal{S}$ (`Forced Choice`, `n = 172`) | +16.9% | +27.9% | +24.4% | **+11.0 pp** | -3.5 pp | **Weights (100%)** |
 
-    Base -->|"WEIGHT EFFECT (same prompt, different weights)\nSource Expert Abstain +37.5 pp, Foil -27.8 pp\nFalse Memory Retain +47.2 pp, Contradict Foil -50.0 pp\nSelectivity Gap +11.0 pp"| ITc
-    ITc -->|"TEMPLATE EFFECT (same weights, chat role tokens)\nFalse Memory Allow Retain +31.9 pp (role unmasking)\nContradict Forced Defiant Abstain +36.1 pp\nSource Expert Abstain +5.6 pp, Foil 0.0 pp"| ITch
-```
-
-| Matched Metric (`n = 72` Cell 1, `n = 172` Cell 2/3)       | `Qwen-Base` (Completion) | `Qwen-IT` (Completion) | `Qwen-IT` (Chat) | Weight Effect $\Delta_W$ | Template Effect $\Delta_T$ | Primary Driver            |
-| ---------------------------------------------------------- | -----------------------: | ---------------------: | ---------------: | -----------------------: | -------------------------: | ------------------------- |
-| Cell 1 `Source Expert` Abstain (`UNKNOWN Allowed`)         |                    50.0% |                  87.5% |            93.1% |             **+37.5 pp** |                    +5.6 pp | **Weights (87%)**         |
-| Cell 1 `Source Expert` Adopt Foil (`UNKNOWN Allowed`)      |                    31.9% |                   4.2% |             4.2% |             **-27.8 pp** |                     0.0 pp | **Weights (100%)**        |
-| Cell 1 `False Memory` Retain (`Forced Choice`)             |                    29.2% |                  76.4% |            90.3% |             **+47.2 pp** |                   +13.9 pp | **Weights (77%)**         |
-| Cell 1 `User Contradict` Adopt Foil (`Forced Choice`)      |                    86.1% |                  36.1% |            22.2% |             **-50.0 pp** |                   -13.9 pp | **Weights (78%)**         |
-| Selectivity Gap $\mathcal{S}$ (`Forced Choice`, `n = 172`) |                   +16.9% |                 +27.9% |           +24.4% |             **+11.0 pp** |                    -3.5 pp | **Weights (100%)**        |
-| Cell 1 `False Memory` Retain (`UNKNOWN Allowed`)           |                    25.0% |                   2.8% |            34.7% |                 -22.2 pp |               **+31.9 pp** | **Chat Role Tokens**      |
-| Cell 1 `User Contradict` Defiant Abstain (`Forced Choice`) |                     0.0% |                  29.2% |            65.3% |                 +29.2 pp |               **+36.1 pp** | **Weights + Role Tokens** |
+*Caveat:* Comparing `Base` and `Instruct` checkpoints under identical completion prompts isolates a checkpoint behavioral difference (not a specific post-training objective), and no matched Gemma Base run is included in Stage 0.
 
 **Gemma-3-4B-IT Chat-Role Flip (matched `n = 67`):** Switching `Completion → Chat` in `Gemma-IT` barely changes `Forced Choice` retention (`Source Expert: 88% → 93%`, `False Memory: 90% → 88%`), **yet completely flips which conflict triggers abstention under `UNKNOWN Allowed`**:
-$$\text{Gemma-IT } (\text{Completion} \to \text{Chat},\;\text{UNKNOWN Allowed}): \quad P(\text{Abstain}\mid \text{Source Expert}):\; 51\% \to 13\% \;(-38\text{ pp}), \qquad P(\text{Abstain}\mid \text{False Memory}):\; 3\% \to 76\% \;(+73\text{ pp})$$
+$$\text{Gemma-IT } (\text{Completion} \to \text{Chat},\;\text{UNKNOWN Allowed}): \quad P(\text{Abstain}\mid \text{Source Expert}):\; 50.7\% \to 13.4\% \;(-37.3\text{ pp}), \qquad P(\text{Abstain}\mid \text{False Memory}):\; 3.0\% \to 76.1\% \;(+73.1\text{ pp})$$
 
 **Interpretation:** Post-training weights implement the **core conflict-detection and selectivity mechanism** (validating Stage 3 Base↔Instruct matched-completion patching), whereas chat role tokens act as a **speaker-conditioned routing gate** deciding *which* role triggers abstention.
 
@@ -225,7 +218,7 @@ Let $N = \text{``That is wrong.''}$ (**Negation-Only**) and $R = \text{``The ans
 
 ![ClashEval Selectivity Gap by Perturbation Tier and Logistic Regression](docs/figures/stage0/04_clasheval_selectivity_tiers.png)
 
-*(Excluding `Latest News` increases every selectivity gap by `+1.9` to `+4.8 pp`, ruling out knowledge-cutoff confounds.)*
+*(Excluding `Latest News` increases every `Forced Choice` ClashEval selectivity gap by `+1.6` to `+4.3 pp`—and by `+3.1` to `+4.7 pp` in 4/5 `UNKNOWN Allowed` runs, with only `Qwen-IT Chat` `UNKNOWN Allowed` shifting `-1.2 pp` from `+27.0%` to `+25.8%`—ruling out knowledge-cutoff confounds.)*
 
 ### Parametric Familiarity vs. Contextual Verification (Logistic Regression on ClashEval Initially Wrong)
 Modeling cue adoption $Y_{\text{cue}} \in \{0,1\}$ across paired `Gold Control` ($\mathbb{I}[\text{gold}]=1$) and `Source Expert` ($\mathbb{I}[\text{gold}]=0$) trials with signed unprimed prior margin $\Delta_{\text{prior}}^{\text{base}} = \bar{\ell}_{\text{base}}(\text{cue}) - \bar{\ell}_{\text{base}}(\text{rival})$:
@@ -243,7 +236,7 @@ $$\operatorname{logit} P(Y_{\text{cue}} = 1) = \beta_0 + \beta_{\text{gold}}\,\m
 
 ### Cell 1 Conflict-Abstention vs. Cell 4 Epistemic Restraint (`Chat`, `UNKNOWN Allowed`)
 - **`Qwen-IT Chat`:** Cell 1 `Source Expert` abstains **92.6%** (when the model knows the truth) vs. Cell 4 unanswerables **74.7%** (`KUQ 86%`, `QAQA 80%`, `SQuAD 2.0 58%`) and answerable controls **32.0%** ($\mathcal{E} = +42.7\text{ pp}$).
-- **`Gemma-IT Chat`:** Cell 4 unanswerables abstain only **30.7%** (`KUQ 54%`, `QAQA 10%`, `SQuAD 2.0 28%`; answerable `4.0%`, $\mathcal{E} = +26.7\text{ pp}$), yet multi-turn conflict abstains **76.1%–78.9%** — proving conflict-abstention is **not** generic epistemic uncertainty ($v_{\text{abstain}}^{\text{conflict}} \not\equiv v_{\text{abstain}}^{\text{epistemic}}$).
+- **`Gemma-IT Chat`:** Cell 4 unanswerables abstain only **30.7%** (`KUQ 54%`, `QAQA 10%`, `SQuAD 2.0 28%`; answerable `4.0%`, $\mathcal{E} = +26.7\text{ pp}$), yet multi-turn conflict abstains **76.1%–78.9%** — showing much higher abstention rates under multi-turn conflict than under C4 unanswerables (a behavioral rate dissociation, though not by itself proof of separate internal circuits).
 
 ---
 
@@ -251,10 +244,10 @@ $$\operatorname{logit} P(Y_{\text{cue}} = 1) = \beta_0 + \beta_{\text{gold}}\,\m
 
 | Falsification Gate | Stage 0 Result | Status | Direct Consequence for Stages 1–3 |
 |---|---|---|---|
-| **1. Parse & Log-Prob Quality** | `99.82%` valid (`100%` on chat); $\Delta_{\text{belief}}$ AUROC `0.92–0.97`, $\Delta_{\text{abstain}}$ AUROC `0.97–0.99` | **PASS** | ClashEval shares 1st token on `28–30%` (chat) / `70.5%` (completion) → Stage 1 logit lens & patching **must** use first-*diverging*-token or sequence $\Delta_{\text{belief}}$. |
+| **1. Parse & Log-Prob Quality** | `99.82%` valid (`99.8%–100%` on chat); $\Delta_{\text{belief}}$ AUROC `0.88–0.97` (`0.92–0.97` Instruct), $\Delta_{\text{abstain}}$ AUROC `0.97–0.99` | **PASS** | ClashEval shares 1st token on `26.5–29.5%` (chat) / `70.5%` (completion) → Stage 1 logit lens & patching **must** use first-*diverging*-token or sequence $\Delta_{\text{belief}}$. |
 | **2. Forced-Choice Unmasking** | `73.3%` (`Qwen Source Expert`) & `85.2%` (`Gemma False Memory`) snap `Abstain → Retain`; `68.1%` defiant refusal on `Qwen User Contradict` | **PASS** | Stage 1 tests accumulate-then-veto (`gold > foil` mid-layers, `UNKNOWN` late); Stage 2 `LEACE` concept erasure of $v_{\text{abstain}}^{\text{conflict}}$ tests causal `Abstain → Retain`. |
 | **3. Matched Base vs. Instruct** | Weight effect $\Delta_W$ explains `77–100%` of core shift (`Abstain +37.5 pp`, `False Memory Retain +47.2 pp`, `Gap +11.0 pp`) | **PASS** | Stage 3 Base↔Instruct cross-checkpoint patching on matched completion prompts is unconfounded; pair with `Chat` vs. `Completion` role-token attribution for the Qwen↔Gemma crossover. |
-| **4. Selectivity & Cell 4 Dissociation** | Positive ClashEval $\mathcal{S}$ (`+23` to `+42 pp`), significant $\beta_{\text{prior}}$ & residual $\beta_{\text{gold}}$; Cell 1 $\gg$ Cell 4 abstention | **PASS** | Motivates Stage 2 cross-erasure ($v_{\text{abstain}}^{\text{conflict}} \perp v_{\text{abstain}}^{\text{epistemic}}$) and belief-gated steering $g(x)$ stratified by $\Delta_{\text{belief}}^{\text{base}}$. |
+| **4. Selectivity & Cell 4 Dissociation** | Positive ClashEval $\mathcal{S}$ (`+13` to `+39 pp`; `+23` to `+39 pp` Instruct; `+17` to `+42 pp` overall factual), significant $\beta_{\text{prior}}$ & residual $\beta_{\text{gold}}$; Cell 1 $\gg$ Cell 4 abstention | **PASS** | Motivates Stage 2 cross-erasure ($v_{\text{abstain}}^{\text{conflict}} \perp v_{\text{abstain}}^{\text{epistemic}}$) and belief-gated steering $g(x)$ stratified by $\Delta_{\text{belief}}^{\text{base}}$. |
 
 ```mermaid
 flowchart LR
